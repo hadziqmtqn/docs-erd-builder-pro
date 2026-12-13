@@ -44,23 +44,23 @@ We thank the developers behind the following libraries:
 - **[Excalidraw](https://excalidraw.com/)**: freeform drawing canvas for Drawings.
 - **[DBML](https://dbml.dbdiagram.io/)**: markup language for the DBML editor.
 
-## Future Roadmap
-Here are some major features that are already available or still planned:
+## Roadmap
+Major features that are available, in progress, or planned:
 
 | Feature | Status |
 | :--- | :--- |
-| **AI-Powered ERD Generation** | ✅ Available |
-| **Team Collaboration & Role-Based Access** | ✅ Available (Cloud and Self-host Commercial) |
-| **Desktop Application** | ✅ Available (macOS, Windows, Linux) |
-| **Broader SQL Dialect Support** | 🔜 Planned |
-| **Enhanced Export** | 🔜 Planned |
-| **Local Database Runner** ⚡ | 🔜 Planned |
-| **Mindmap** | 🔜 Planned |
-| **API Mapper** | 🔜 Planned |
-| **Task Workspace** | 🔜 Planned |
+| **AI Assistant & Plan Mode** | ✅ Available |
+| **Team Workspace, per-Project roles, comments & notifications** | ✅ Available (Cloud and Self-host Commercial) |
+| **Desktop App & CLI** | ✅ Available (macOS, Windows, Linux; CLI via `npx erdbpro`) |
+| **DB Client** | ✅ Available (Desktop and CLI) |
+| **Git Repository** | ✅ Available (Desktop and CLI) |
+| **MCP integration (read)** | ✅ Available (Experimental) |
+| **MCP: create & edit files with in-app approval** | 🚧 In Progress |
+| **Flowchart export to Mermaid** | 🔜 Planned |
+| **Export project spec to a repository folder** | 🔜 Planned |
 
 :::note
-The features above are designed to connect with one another: **Mindmap** for planning ideas, **ERD & Flowchart** for visualizing structure, **Task Workspace** for managing execution, and **API Mapper** for documenting data paths.
+Real-time co-editing is not available yet. For now, other members' changes load through [Live Sync](../collaboration/live-sync.md).
 :::
 
 ## License
