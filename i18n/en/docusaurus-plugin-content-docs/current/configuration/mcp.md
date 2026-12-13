@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 # Model Context Protocol (MCP)
 
 :::warning[Experimental]
-The MCP integration is still **Experimental**. Tool names, input formats, and capability limits may change in later releases. Web MCP is read-only; for local MCP, review every tool call that will write data and do not enable automatic approval for write tools.
+The MCP integration is still **Experimental**. Tool names, input formats, and capability limits may change in later releases. AI clients can only **propose** changes; ERD Builder Pro asks for your approval in the app before anything is written. There are no delete tools.
 :::
 
 MCP lets external AI applications such as Codex, Claude, and VS Code access ERD Builder Pro context through standard tools. This is different from the **AI Assistant** inside ERD Builder Pro: the conversation stays in the external AI client, while ERD Builder Pro provides the permitted data and actions.
@@ -21,19 +21,20 @@ MCP is available through two separate transports:
 - **Local stdio**: CLI through `erdbpro mcp` and Desktop through `erdbpro mcp --desktop`;
 - **Web Streamable HTTP**: Web App deployments through the HTTPS URL set by `MCP_PUBLIC_URL`, with the `local` (Pure PostgreSQL) or `supabase` OAuth provider.
 
-Web MCP is disabled by default and cannot be enabled on Desktop or CLI. For a Pure PostgreSQL Web App, use local OAuth; Supabase Auth remains available as an alternative provider. Docker can expose Web MCP as long as it runs the Web App with PostgreSQL and a matching OAuth configuration.
+Web MCP is disabled by default and cannot be enabled on Desktop or CLI. For a Pure PostgreSQL Web App, use local OAuth; Supabase Auth remains available as an alternative, read-only provider. Docker can expose Web MCP as long as it runs the Web App with PostgreSQL and a matching OAuth configuration.
 
 | Capability | Local MCP | Web MCP |
 | --- | --- | --- |
 | Transport | `stdio` | Streamable HTTP over HTTPS |
 | Authentication | Local installation user | OAuth 2.1 with PKCE (`local` or `supabase`) |
-| Notes, Flowcharts, regular ERDs | Yes | Yes, read-only |
+| Read Notes, Flowcharts, regular ERDs | Yes | Yes |
+| Create and edit Projects, Notes, Flowcharts, ERDs | Yes, with approval in the app | Yes, with approval in the app and the `mcp:write` scope (local OAuth only) |
 | Drawings | No | Yes, read-only |
 | Search files by name or path (`workspace_search`) | Yes | Yes |
 | Find a workspace from a repository folder (`workspace_resolve_repository`) | Yes | No |
-| Document history | Read and confirmed restore | Read-only |
+| Document history | Read, and restore with approval | Read, and restore with approval (`mcp:write`) |
 | DB Client / `production_db` | Limited read-only | **Not available** |
-| Write operations | Specific proposal/apply flows | **Not available** |
+| Delete documents | **Not available** | **Not available** |
 
 ## Web MCP (public API) {/* #mcp-web-public-api */}
 
@@ -74,13 +75,19 @@ MCP_CONSENT_URL=https://app.example.com/oauth/consent
 # Do not set SUPABASE_URL in this mode.
 ```
 
-`MCP_CONSENT_URL` can be omitted when you use the default: the origin of `MCP_PUBLIC_URL` with the `/oauth/consent` path. The consent URL must be on the same Web App deployment and use HTTPS. The user must log in to the Web App before approving read-only access.
+`MCP_CONSENT_URL` can be omitted when you use the default: the origin of `MCP_PUBLIC_URL` with the `/oauth/consent` path. The consent URL must be on the same Web App deployment and use HTTPS. The user must log in to the Web App before approving access.
+
+A client that requests no scope gets only `mcp:read` (read-only). To create and edit, the client must request `mcp:write`; the consent page then says the client can also propose changes. Existing `mcp:read` tokens stay read-only.
 
 The local provider accepts only Pure PostgreSQL. It is not active on Desktop/CLI, must not be combined with `SUPABASE_URL`, and does not use `MCP_AUTH_ISSUER_URL`.
 
 ### Supabase OAuth (optional)
 
 Use the `supabase` provider if the Web App uses Supabase Auth:
+
+:::info[Supabase Auth is read-only]
+With `MCP_AUTH_PROVIDER=supabase`, Web MCP offers only the read tools. The `mcp:write` scope and the tools that create or edit documents are available only with the `local` provider.
+:::
 
 1. In **Supabase Dashboard > Authentication > URL Configuration**, set **Site URL** to the Web App domain that shows the login page.
 2. In **Authentication > OAuth Server**, enable OAuth 2.1 and set **Authorization Path** to `/oauth/consent`.
@@ -130,7 +137,21 @@ In an MCP client that supports remote OAuth, add the URL `https://app.example.co
 | `history_list` | Lists history revisions of a permitted document. |
 | `history_read` | Reads one revision without restoring it. |
 
-Web MCP does not register tools for DB Client, database connections, SQL queries, credentials, the filesystem, trash, restore, append, or any other write. Diagrams with `source_type=production_db` are filtered out of lists and rejected when requested directly.
+With an `mcp:write` token (`local` provider), these tools are also available:
+
+| Tool | Purpose |
+| --- | --- |
+| `workspace_list_workspaces` | Lists the workspaces you can use: `personal` and your active Teams with your role. |
+| `workspace_get_rules` | Reads the design conventions and your AI Rules for ERDs, Flowcharts, and Notes. |
+| `workspace_propose_changes` | Proposes creating or editing Projects, Notes, Flowcharts, and ERDs (up to 20 changes). |
+| `history_restore_propose` | Proposes restoring an earlier version of a document. |
+| `workspace_apply_proposal` | Waits for your decision, then applies an approved proposal. |
+
+The proposing tools take a `workspace` parameter (`personal` or a Team ID from `workspace_list_workspaces`). Every proposal and apply is re-checked on the server: the account may still log in, the Team membership is still active, your role may edit (Viewers may not), the Team is not locked, and the feature is included in the Cloud Team plan. New files on Web must be inside a Project. Documents outside your reach get the same "not found" reply.
+
+If no ERD Builder Pro tab is open, the client gives you the `approval_url` link to the approval page.
+
+Web MCP does not register tools for DB Client, database connections, SQL queries, credentials, the filesystem, trash, or deletion. Diagrams with `source_type=production_db` are filtered out of lists and rejected when requested directly.
 
 ## Local MCP (CLI and Desktop)
 
@@ -249,15 +270,34 @@ After the connection succeeds, test it with a read-only request such as “list 
 | `document_read` | Read-only | Reads one Note, Flowchart, or ERD. |
 | `history_list` | Read-only | Lists snapshots in `entity_changes`. |
 | `history_read` | Read-only | Reads one snapshot without restoring it. |
-| `history_restore_propose` | Read-only | Creates a restore preview from a snapshot. |
-| `history_restore_apply` | Write | Applies a confirmed snapshot restore. |
 | `db_list_catalogs` | Read-only | Lists DB Client catalogs without passwords or TLS keys. |
 | `db_read_schema` | Read-only | Reads tables, columns, indexes, checks, and foreign keys. |
 | `db_query_read_only` | Read-only | Runs one `SELECT`/CTE on PostgreSQL or MySQL. |
-| `note_append_propose` | Read-only | Creates a preview of text to append to a Note. |
-| `note_append_apply` | Write | Applies a confirmed Append proposal. |
+| `workspace_get_rules` | Read-only | Reads the design conventions and your AI Rules for ERDs, Flowcharts, and Notes. |
+| `workspace_propose_changes` | Proposal | Proposes creating or editing Projects, Notes, Flowcharts, and ERDs (up to 20 changes). Writes nothing yet. |
+| `history_restore_propose` | Proposal | Proposes restoring a snapshot. |
+| `workspace_apply_proposal` | Write | Waits for your decision in the app, then applies an approved proposal. |
 
-Drawings are not yet included in local MCP. Writes for Flowcharts, ERDs, database structures, and DB Client records are also not yet available.
+Drawings are not yet included in local MCP. Database structures and DB Client records cannot be changed through MCP.
+
+## Approving changes
+
+Every write through MCP, local or Web, takes two steps: the AI client proposes a change, then you decide in ERD Builder Pro. An AI client, server instructions, or a Skill cannot approve a change.
+
+1. The client calls `workspace_propose_changes` (or `history_restore_propose`). ERD Builder Pro stores the proposal and replies with a preview and best-practice warnings, such as a table without a primary key.
+2. The app shows the request: a new Project in a confirmation dialog that also lists the files in it, new or changed files in a dialog with a preview. On Web, a request in a Team names that Team.
+3. Choose **Allow once**, **Always allow**, or **Reject**.
+4. The client calls `workspace_apply_proposal`, which waits for your decision and then applies it.
+
+A proposal expires after 10 minutes without a decision. It is rejected if the document changed after the preview was created, and a safety version is saved to history before the change is applied.
+
+**Always allow** is stored per user, per AI client, and per category (`projects` or `files`) until you revoke it. On Web, the client is identified by its OAuth `client_id`. These requests always offer only **Allow once**:
+
+- changes that remove content, such as replacing a whole Note or removing tables, columns, shapes, or lines;
+- history restores;
+- in a Team: editing a file another member created, and creating a new Team Project.
+
+Changes applied through Always allow are limited to 100 per client per hour. Manage permissions in **Settings → MCP Integration**: the **Agent approvals** tab lists Always allow per client and category with a **Revoke** button, and the **Recent agent changes** tab shows the decided requests.
 
 ### Searching files and workspaces
 
@@ -277,13 +317,12 @@ Results include `type`, `uid`, `name`, `path`, `project_uid`, and `updated_at`.
 
 - MCP does not send database passwords, TLS private keys, or connection credentials to the client.
 - DB Client queries are forced into a read-only session, accept only one `SELECT`/CTE, and return at most 500 rows.
-- Notes Append uses two steps: a proposal, then apply with the same confirmation ID.
-- Proposals expire after 10 minutes and are rejected if the Note changed after the preview was created.
-- Appended text is escaped before it is saved.
-- Before an append or restore is applied, a safety version is saved to `entity_changes` with the source `mcp` or `restore`.
+- Writes always go through approval in the app; see [Approving changes](#approving-changes).
+- Markdown from an AI client never carries raw HTML into a Note, and links other than web, email, or in-page anchors (such as `javascript:`) become plain text.
+- Before a change or restore is applied, a safety version is saved to `entity_changes` with the source `mcp` or `restore`.
 
 :::caution
-Tool approval is still controlled by the MCP client. Check the document name, the preview, and the change contents before approving `note_append_apply` or `history_restore_apply`.
+Check the document name, the preview, and the warnings before choosing **Allow once** or **Always allow**. Use Always allow only for AI clients you trust.
 :::
 
 ## Usage examples
@@ -293,6 +332,7 @@ Tool approval is still controlled by the MCP client. Check the document name, th
 - “Read this Note's history and compare the last two snapshots.”
 - “Create a proposal to restore this ERD to a specific snapshot, then show the preview without applying it.”
 - “Create a proposal to append the following summary to the documentation Note.”
+- “Create a new Project with an ERD from this DBML and a Flowchart of the checkout flow.”
 - “Through Web MCP, read the Drawings in this project without changing the workspace.”
 
 ## Troubleshooting
