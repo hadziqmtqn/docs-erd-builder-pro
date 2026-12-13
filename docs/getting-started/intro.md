@@ -44,23 +44,23 @@ Kami berterima kasih kepada pengembang di balik pustaka berikut:
 - **[Excalidraw](https://excalidraw.com/)**: canvas gambar bebas untuk Drawings.
 - **[DBML](https://dbml.dbdiagram.io/)**: bahasa markup untuk editor DBML.
 
-## Roadmap Mendatang
-Berikut beberapa fitur besar yang sudah tersedia atau masih direncanakan:
+## Roadmap
+Berikut fitur besar yang sudah tersedia, sedang dikerjakan, atau direncanakan:
 
 | Fitur | Status |
 | :--- | :--- |
-| **AI-Powered ERD Generation** | ✅ Sudah Tersedia |
-| **Kolaborasi Tim & Role-Based Access** | ✅ Sudah Tersedia (Cloud dan Self-host Commercial) |
-| **Desktop Application** | ✅ Sudah Tersedia (macOS, Windows, Linux) |
-| **Dukungan SQL Dialects Lebih Luas** | 🔜 Dalam Rencana |
-| **Enhanced Export** | 🔜 Dalam Rencana |
-| **Local Database Runner** ⚡ | 🔜 Dalam Rencana |
-| **Mindmap** | 🔜 Dalam Rencana |
-| **API Mapper** | 🔜 Dalam Rencana |
-| **Task Workspace** | 🔜 Dalam Rencana |
+| **AI Assistant & Plan Mode** | ✅ Sudah Tersedia |
+| **Team Workspace, peran per Project, komentar & notifikasi** | ✅ Sudah Tersedia (Cloud dan Self-host Commercial) |
+| **Aplikasi Desktop & CLI** | ✅ Sudah Tersedia (macOS, Windows, Linux; CLI lewat `npx erdbpro`) |
+| **DB Client** | ✅ Sudah Tersedia (Desktop dan CLI) |
+| **Git Repository** | ✅ Sudah Tersedia (Desktop dan CLI) |
+| **Integrasi MCP (baca)** | ✅ Sudah Tersedia (Experimental) |
+| **MCP: buat & edit file dengan persetujuan di aplikasi** | 🚧 Dalam Pengerjaan |
+| **Export Flowchart ke Mermaid** | 🔜 Dalam Rencana |
+| **Export spec project ke folder repositori** | 🔜 Dalam Rencana |
 
 :::note
-Fitur di atas dirancang saling terhubung: **Mindmap** untuk merencanakan ide, **ERD & Flowchart** untuk memvisualkan struktur, **Task Workspace** untuk mengatur eksekusi, dan **API Mapper** untuk mendokumentasikan jalur data.
+Kolaborasi real-time (edit bersamaan) belum tersedia. Saat ini perubahan anggota lain dimuat lewat [Live Sync](../collaboration/live-sync.md).
 :::
 
 ## Lisensi
