@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 # Model Context Protocol (MCP)
 
 :::warning[Experimental]
-Integrasi MCP masih **Experimental**. Nama tool, format input, dan batas kemampuan dapat berubah pada rilis berikutnya. MCP Web bersifat read-only; untuk MCP lokal, tinjau setiap pemanggilan tool yang akan menulis data dan jangan aktifkan persetujuan otomatis untuk tool write.
+Integrasi MCP masih **Experimental**. Nama tool, format input, dan batas kemampuan dapat berubah pada rilis berikutnya. Klien AI hanya bisa **mengajukan** perubahan; ERD Builder Pro meminta persetujuan Anda di aplikasi sebelum apa pun ditulis. Tidak ada tool hapus.
 :::
 
 MCP memungkinkan aplikasi AI eksternal seperti Codex, Claude, dan VS Code mengakses konteks ERD Builder Pro melalui tool standar. Ini berbeda dari **AI Assistant** di dalam ERD Builder Pro: percakapan tetap berlangsung di klien AI eksternal, sedangkan ERD Builder Pro menyediakan data dan tindakan yang diizinkan.
@@ -21,19 +21,20 @@ MCP tersedia melalui dua transport yang terpisah:
 - **Local stdio**: CLI melalui `erdbpro mcp` dan Desktop melalui `erdbpro mcp --desktop`;
 - **Web Streamable HTTP**: deployment Web App melalui URL HTTPS yang ditentukan oleh `MCP_PUBLIC_URL`, dengan OAuth provider `local` (Pure PostgreSQL) atau `supabase`.
 
-MCP Web dinonaktifkan secara default dan tidak dapat diaktifkan pada Desktop atau CLI. Untuk Web App Pure PostgreSQL gunakan OAuth lokal; Supabase Auth tetap tersedia sebagai provider alternatif. Docker dapat mengekspos MCP Web selama menjalankan Web App dengan PostgreSQL dan konfigurasi OAuth yang sesuai.
+MCP Web dinonaktifkan secara default dan tidak dapat diaktifkan pada Desktop atau CLI. Untuk Web App Pure PostgreSQL gunakan OAuth lokal; Supabase Auth tetap tersedia sebagai provider alternatif yang hanya baca. Docker dapat mengekspos MCP Web selama menjalankan Web App dengan PostgreSQL dan konfigurasi OAuth yang sesuai.
 
 | Kemampuan | MCP lokal | MCP Web |
 | --- | --- | --- |
 | Transport | `stdio` | Streamable HTTP melalui HTTPS |
 | Autentikasi | User instalasi lokal | OAuth 2.1 dengan PKCE (`local` atau `supabase`) |
-| Notes, Flowcharts, ERD reguler | Ya | Ya, read-only |
+| Baca Notes, Flowcharts, ERD reguler | Ya | Ya |
+| Buat dan edit Project, Notes, Flowcharts, ERD | Ya, dengan persetujuan di aplikasi | Ya, dengan persetujuan di aplikasi dan scope `mcp:write` (OAuth lokal saja) |
 | Drawings | Tidak | Ya, read-only |
 | Cari file berdasarkan nama atau path (`workspace_search`) | Ya | Ya |
 | Cari workspace dari folder repositori (`workspace_resolve_repository`) | Ya | Tidak |
-| Riwayat dokumen | Read dan restore terkonfirmasi | Read-only |
+| Riwayat dokumen | Read dan restore dengan persetujuan | Read dan restore dengan persetujuan (`mcp:write`) |
 | DB Client / `production_db` | Read-only terbatas | **Tidak tersedia** |
-| Operasi write | Proposal/apply tertentu | **Tidak tersedia** |
+| Hapus dokumen | **Tidak tersedia** | **Tidak tersedia** |
 
 ## MCP Web (public API) {/* #mcp-web-public-api */}
 
@@ -74,13 +75,19 @@ MCP_CONSENT_URL=https://app.example.com/oauth/consent
 # Jangan set SUPABASE_URL pada mode ini.
 ```
 
-`MCP_CONSENT_URL` boleh dihilangkan jika memakai default origin dari `MCP_PUBLIC_URL` dengan path `/oauth/consent`. URL consent harus berada pada deployment Web App yang sama dan memakai HTTPS. User harus login ke Web App sebelum menyetujui akses read-only.
+`MCP_CONSENT_URL` boleh dihilangkan jika memakai default origin dari `MCP_PUBLIC_URL` dengan path `/oauth/consent`. URL consent harus berada pada deployment Web App yang sama dan memakai HTTPS. User harus login ke Web App sebelum menyetujui akses.
+
+Klien yang tidak meminta scope hanya mendapat `mcp:read` (baca saja). Untuk membuat dan mengedit, klien harus meminta `mcp:write`; halaman consent lalu menyebut bahwa klien juga bisa mengajukan perubahan. Token lama `mcp:read` tetap baca saja.
 
 Provider lokal hanya menerima Pure PostgreSQL. Ia tidak aktif pada Desktop/CLI, tidak boleh digabung dengan `SUPABASE_URL`, dan tidak menggunakan `MCP_AUTH_ISSUER_URL`.
 
 ### OAuth Supabase (opsional)
 
 Gunakan provider `supabase` jika Web App memakai Supabase Auth:
+
+:::info[Supabase Auth hanya baca]
+Dengan `MCP_AUTH_PROVIDER=supabase`, MCP Web hanya menyediakan tool baca. Scope `mcp:write` dan tool untuk membuat atau mengedit dokumen hanya tersedia pada provider `local`.
+:::
 
 1. Di **Supabase Dashboard > Authentication > URL Configuration**, set **Site URL** ke domain Web App yang menampilkan halaman login.
 2. Di **Authentication > OAuth Server**, aktifkan OAuth 2.1 dan set **Authorization Path** ke `/oauth/consent`.
@@ -130,7 +137,21 @@ Di klien MCP yang mendukung remote OAuth, tambahkan URL `https://app.example.com
 | `history_list` | Daftar revisi riwayat dokumen yang diizinkan. |
 | `history_read` | Membaca satu revisi tanpa restore. |
 
-MCP Web tidak mendaftarkan tool DB Client, koneksi database, query SQL, kredensial, filesystem, trash, restore, append, atau write lain. Diagram dengan `source_type=production_db` disaring dari daftar dan ditolak jika diminta langsung.
+Dengan token `mcp:write` (provider `local`), tool berikut juga tersedia:
+
+| Tool | Fungsi |
+| --- | --- |
+| `workspace_list_workspaces` | Daftar workspace yang bisa dipakai: `personal` dan Team aktif beserta peran Anda. |
+| `workspace_get_rules` | Membaca konvensi desain dan AI Rules Anda untuk ERD, Flowchart, dan Notes. |
+| `workspace_propose_changes` | Mengajukan pembuatan atau perubahan Project, Note, Flowchart, dan ERD (maksimal 20 perubahan). |
+| `history_restore_propose` | Mengajukan pemulihan versi lama sebuah dokumen. |
+| `workspace_apply_proposal` | Menunggu keputusan Anda, lalu menerapkan proposal yang disetujui. |
+
+Tool pengajuan menerima parameter `workspace` (`personal` atau ID Team dari `workspace_list_workspaces`). Setiap pengajuan dan penerapan memeriksa ulang di server: akun masih boleh login, membership Team masih aktif, peran Anda boleh mengedit (Viewer tidak), Team tidak terkunci, dan fitur termasuk dalam paket Cloud Team. File baru di Web harus berada di dalam Project. Dokumen di luar jangkauan Anda dibalas dengan "not found" yang sama.
+
+Jika tab ERD Builder Pro tidak sedang terbuka, klien memberi Anda tautan `approval_url` ke halaman persetujuan.
+
+MCP Web tidak mendaftarkan tool DB Client, koneksi database, query SQL, kredensial, filesystem, trash, atau hapus. Diagram dengan `source_type=production_db` disaring dari daftar dan ditolak jika diminta langsung.
 
 ## MCP lokal (CLI dan Desktop)
 
@@ -249,15 +270,34 @@ Setelah koneksi berhasil, uji dengan permintaan read-only seperti “daftarkan p
 | `document_read` | Read-only | Membaca satu Note, Flowchart, atau ERD. |
 | `history_list` | Read-only | Daftar snapshot pada `entity_changes`. |
 | `history_read` | Read-only | Membaca satu snapshot tanpa melakukan restore. |
-| `history_restore_propose` | Read-only | Membuat preview pemulihan dari snapshot. |
-| `history_restore_apply` | Write | Menerapkan pemulihan snapshot yang telah dikonfirmasi. |
 | `db_list_catalogs` | Read-only | Daftar katalog DB Client tanpa password atau kunci TLS. |
 | `db_read_schema` | Read-only | Membaca tabel, kolom, indeks, check, dan foreign key. |
 | `db_query_read_only` | Read-only | Menjalankan satu `SELECT`/CTE pada PostgreSQL atau MySQL. |
-| `note_append_propose` | Read-only | Membuat preview penambahan teks pada Note. |
-| `note_append_apply` | Write | Menerapkan proposal Append yang telah dikonfirmasi. |
+| `workspace_get_rules` | Read-only | Membaca konvensi desain dan AI Rules Anda untuk ERD, Flowchart, dan Notes. |
+| `workspace_propose_changes` | Pengajuan | Mengajukan pembuatan atau perubahan Project, Note, Flowchart, dan ERD (maksimal 20 perubahan). Belum menulis apa pun. |
+| `history_restore_propose` | Pengajuan | Mengajukan pemulihan snapshot. |
+| `workspace_apply_proposal` | Write | Menunggu keputusan Anda di aplikasi, lalu menerapkan proposal yang disetujui. |
 
-Drawings belum disertakan pada MCP lokal. Write untuk Flowchart, ERD, struktur database, dan record DB Client juga belum tersedia.
+Drawings belum disertakan pada MCP lokal. Struktur database dan record DB Client tidak bisa diubah lewat MCP.
+
+## Persetujuan perubahan
+
+Semua penulisan lewat MCP, lokal maupun Web, memakai dua langkah: klien AI mengajukan perubahan, lalu Anda memutuskannya di ERD Builder Pro. Klien AI, instruksi server, atau Skill tidak bisa menyetujui perubahan.
+
+1. Klien memanggil `workspace_propose_changes` (atau `history_restore_propose`). ERD Builder Pro menyimpan proposal dan membalas dengan preview serta peringatan best practice, misalnya tabel tanpa primary key.
+2. Aplikasi menampilkan permintaan itu: Project baru lewat dialog konfirmasi yang juga mendaftar file di dalamnya, file baru atau perubahan lewat dialog dengan preview. Di Web, permintaan di Team menyebut nama Team-nya.
+3. Pilih **Allow once**, **Always allow**, atau **Reject**.
+4. Klien memanggil `workspace_apply_proposal`, yang menunggu keputusan Anda lalu menerapkannya.
+
+Proposal yang tidak diputuskan dalam 10 menit kedaluwarsa. Proposal ditolak jika dokumennya berubah setelah preview dibuat, dan versi pengaman disimpan ke riwayat sebelum perubahan diterapkan.
+
+**Always allow** disimpan per user, per klien AI, dan per kategori (`projects` atau `files`) sampai Anda mencabutnya. Di Web, klien dikenali dari OAuth `client_id`-nya. Permintaan berikut selalu hanya bisa **Allow once**:
+
+- perubahan yang menghilangkan isi, seperti mengganti seluruh Note atau menghapus tabel, kolom, simbol, atau garis;
+- pemulihan riwayat;
+- di Team: mengedit file milik anggota lain dan membuat Project Team baru.
+
+Perubahan lewat Always allow dibatasi 100 per klien per jam. Kelola izin di **Settings → MCP Integration**: tab **Agent approvals** mendaftar Always allow per klien dan kategori dengan tombol **Revoke**, dan tab **Recent agent changes** menampilkan permintaan yang sudah diputuskan.
 
 ### Mencari file dan workspace
 
@@ -277,13 +317,12 @@ Hasilnya memuat `type`, `uid`, `name`, `path`, `project_uid`, dan `updated_at`.
 
 - MCP tidak mengirim password database, private key TLS, atau kredensial koneksi ke klien.
 - Query DB Client dipaksa menggunakan sesi read-only, hanya menerima satu `SELECT`/CTE, dan membatasi hasil maksimal 500 baris.
-- Append Notes memakai dua tahap: proposal lalu apply dengan ID konfirmasi yang sama.
-- Proposal kedaluwarsa setelah 10 menit dan ditolak jika Note berubah setelah preview dibuat.
-- Teks yang ditambahkan di-escape sebelum disimpan.
-- Sebelum append atau restore diterapkan, versi pengaman disimpan ke `entity_changes` dengan sumber `mcp` atau `restore`.
+- Penulisan selalu melewati persetujuan di aplikasi; lihat [Persetujuan perubahan](#persetujuan-perubahan).
+- Markdown dari klien AI tidak membawa HTML mentah ke Note, dan tautan selain web, email, atau anchor di halaman (misalnya `javascript:`) menjadi teks biasa.
+- Sebelum perubahan atau restore diterapkan, versi pengaman disimpan ke `entity_changes` dengan sumber `mcp` atau `restore`.
 
 :::caution
-Persetujuan tool tetap dikendalikan oleh klien MCP. Periksa nama dokumen, preview, dan isi perubahan sebelum menyetujui `note_append_apply` atau `history_restore_apply`.
+Periksa nama dokumen, preview, dan peringatan sebelum memilih **Allow once** atau **Always allow**. Gunakan Always allow hanya untuk klien AI yang Anda percayai.
 :::
 
 ## Contoh penggunaan
@@ -293,6 +332,7 @@ Persetujuan tool tetap dikendalikan oleh klien MCP. Periksa nama dokumen, previe
 - “Baca riwayat Note ini dan bandingkan dua snapshot terakhir.”
 - “Buat proposal untuk mengembalikan ERD ini ke snapshot tertentu, lalu tampilkan preview tanpa menerapkannya.”
 - “Buat proposal untuk menambahkan ringkasan berikut ke Note dokumentasi.”
+- “Buat Project baru berisi ERD dari DBML ini dan Flowchart alur checkout.”
 - “Melalui MCP Web, baca Drawings dalam project ini tanpa mengubah workspace.”
 
 ## Pemecahan masalah
