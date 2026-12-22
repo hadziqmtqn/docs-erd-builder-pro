@@ -4,7 +4,7 @@ slug: /configuration/env-variables
 ---
 # Environment Variables
 
-Server ERD Builder Pro dikonfigurasi lewat variabel lingkungan (environment variables). Saat pengembangan, isi variabel di file `.env` di root proyek. Saat deployment, atur variabel di Docker, panel container, atau layanan sistem Anda. Daftar lengkap dengan komentar ada di [`.env.example`](https://github.com/hadziqmtqn/erd-builder-pro/blob/master/.env.example).
+Server ERD Builder Pro dikonfigurasi lewat variabel lingkungan (environment variables). Saat pengembangan, isi variabel di file `.env` di root proyek. Saat deployment, atur variabel di Docker, panel container, atau layanan sistem Anda. Contoh dengan komentar ada di [`.env.example`](https://github.com/hadziqmtqn/erd-builder-pro/blob/master/.env.example).
 
 ## Mode Database dan Autentikasi
 
@@ -37,13 +37,14 @@ Kedua profil memakai `DATABASE_URL` dan `ERD_ENCRYPTION_KEY` di bagian berikut. 
 
 Variabel berikut hanya berlaku jika instalasi memakai lisensi kapasitas Team. Sejak versi 3.5.6, runtime memakai server lisensi resmi secara bawaan, jadi `ERDBPRO_LICENSE_API_URL` dan `ERDBPRO_LICENSE_ISSUER` tidak perlu diisi. Versi sebelumnya masih memerlukan keduanya; perbarui ke 3.5.6 atau lebih baru.
 
-- `ERDBPRO_LICENSE_API_URL`: **Opsional**. Bawaan: `https://license.erdbuilderpro.com`. Isi hanya untuk memakai server lisensi lain, misalnya lingkungan staging. Nilainya origin tanpa path endpoint, misalnya `https://license.example.com`; aplikasi menambahkan path aktivasi dan pemeriksaan lisensi. Production harus memakai HTTPS.
-- `ERDBPRO_LICENSE_ISSUER`: **Opsional**. Bawaan: issuer resmi `https://erdbuilderpro.com` dan `https://www.erdbuilderpro.com`. Jika diisi, hanya nilai ini yang diterima, jadi isi bersama `ERDBPRO_LICENSE_API_URL` dengan issuer persis dari signed entitlement server lisensi tersebut. Jangan menebak nilainya dari nama plan.
+- `ERDBPRO_LICENSE_API_URL`: **Opsional, biarkan kosong.** Bawaan: `https://license.erdbuilderpro.com`. Bila diisi, nilainya berupa origin tanpa path endpoint, dan production harus memakai HTTPS. Server hanya menerima lisensi yang ditandatangani layanan lisensi resmi, jadi mengarahkan variabel ini ke server lisensi lain membuat aktivasi dan pemeriksaan lisensi gagal.
+- `ERDBPRO_LICENSE_ISSUER`: **Tidak dipakai lagi sejak versi 3.5.9.** Issuer resmi sudah tertanam di server dan nilai dari `.env` diabaikan, jadi hapus variabel ini. Pada versi 3.5.6 sampai 3.5.8, biarkan kosong agar issuer resmi yang dipakai.
 - `ERDBPRO_LICENSE_STATE_FILE`: Path lengkap opsional untuk file state lisensi, misalnya `/app/data/.erdbpro/license-state.json` di Docker. Pilih path absolut pada filesystem persisten yang dapat ditulis oleh proses server. Variabel ini hanya memilih path; variabel ini tidak membuat atau memasang volume. File ini memuat client token dan signed entitlement, sehingga harus diperlakukan sebagai rahasia.
 - `ERDBPRO_INSTALLATION_IDENTITY_FILE`: Override path opsional untuk identity instalasi. Jika tidak diatur, `installation-identity.json` dibuat berdampingan dengan file state lisensi. File ini berisi private key lokal dan harus dipertahankan bersama file state.
+- `ERDBPRO_DEPLOYMENT_NAME`: Opsional. Nama instalasi yang dikirim ke server lisensi dan ditampilkan pada data lisensi di ERDBPro SaaS, misalnya `Server Kantor Pusat`. Bawaan `Self-host deployment`, maksimum 100 karakter. Jangan memasukkan informasi rahasia.
 - `ERDBPRO_LEGACY_TEAM_ID`: Opsional. UUID Team aktif yang dipilih administrator untuk menampung Project lama dari instalasi sebelum fitur Team. Project lama tidak dipindahkan ke Team tanpa pemetaan eksplisit ini.
 
-Kunci verifikasi publik resmi sudah disertakan di server. Jangan mengatur public key atau key ID khusus di production. Untuk Personal Gratis, jangan isi variabel client lisensi Team hanya untuk menjalankan Personal Workspace.
+Kunci verifikasi publik resmi sudah disertakan di server dan tidak dapat diganti lewat `.env`. Untuk Personal Gratis, jangan isi variabel client lisensi Team hanya untuk menjalankan Personal Workspace.
 
 Server membutuhkan akses HTTPS keluar ke server lisensi. Bila server lisensi tidak terjangkau, Team tetap berjalan sampai 72 jam sejak pemeriksaan terakhir yang berhasil.
 
@@ -53,8 +54,9 @@ Nilai path yang tepat berbeda untuk Docker, container terkelola, VPS, dan Vercel
 - `DATABASE_URL`: Connection string database.
   - **PostgreSQL murni**: `postgresql://user:password@localhost:5432/nama_database`.
   - **Supabase (legacy)**: string pooler Supabase.
-- `PORT`: Port server (bawaan `3000`).
-- `APP_TIMEZONE`: Zona waktu untuk format waktu dan log di server, misalnya `Asia/Jakarta`. Bawaan `UTC`. Timestamp di database tetap disimpan sebagai waktu absolut (UTC).
+- `PORT`: Port server (bawaan `3000`). Pada image Docker, biarkan `3000` karena healthcheck memakai port itu; ubah port host saja, misalnya `-p 8080:3000`.
+- `HOST`: Opsional. Alamat yang didengarkan server, bawaan `0.0.0.0` pada mode PostgreSQL. Pada VPS tanpa container di belakang reverse proxy, isi `127.0.0.1` agar port aplikasi tidak terbuka langsung ke jaringan. Jangan diubah pada image Docker.
+- `APP_TIMEZONE`: Zona waktu untuk format waktu dan log di server, misalnya `Asia/Jakarta`. Bila kosong, server memakai `TZ`, lalu `UTC`. Timestamp di database tetap disimpan sebagai waktu absolut (UTC).
 
 ## Enkripsi Rahasia (Wajib untuk Web/Self-host)
 API key AI disimpan terenkripsi di database. Di Desktop dan CLI, kunci yang sama juga mengenkripsi kredensial koneksi DB Client.
