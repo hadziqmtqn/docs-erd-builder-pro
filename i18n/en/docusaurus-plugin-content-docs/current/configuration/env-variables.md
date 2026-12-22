@@ -4,7 +4,7 @@ slug: /configuration/env-variables
 ---
 # Environment Variables
 
-The ERD Builder Pro server is configured through environment variables. During development, set them in the `.env` file in the project root. For deployment, set them in Docker, your container panel, or your system service. The full list with comments is in [`.env.example`](https://github.com/hadziqmtqn/erd-builder-pro/blob/master/.env.example).
+The ERD Builder Pro server is configured through environment variables. During development, set them in the `.env` file in the project root. For deployment, set them in Docker, your container panel, or your system service. A commented example is in [`.env.example`](https://github.com/hadziqmtqn/erd-builder-pro/blob/master/.env.example).
 
 ## Database and Authentication Modes
 
@@ -37,13 +37,14 @@ Both profiles use `DATABASE_URL` and `ERD_ENCRYPTION_KEY` from the sections belo
 
 The following variables apply only when the installation uses a Team capacity license. Since version 3.5.6, the runtime uses the official license server by default, so `ERDBPRO_LICENSE_API_URL` and `ERDBPRO_LICENSE_ISSUER` do not need to be set. Earlier versions still require both; update to 3.5.6 or later.
 
-- `ERDBPRO_LICENSE_API_URL`: **Optional**. Default: `https://license.erdbuilderpro.com`. Set it only to use a different license server, such as a staging environment. The value is an origin without an endpoint path, for example `https://license.example.com`; the app appends the activation and license-check paths. Production must use HTTPS.
-- `ERDBPRO_LICENSE_ISSUER`: **Optional**. Default: the official issuers `https://erdbuilderpro.com` and `https://www.erdbuilderpro.com`. When set, only this value is accepted, so set it together with `ERDBPRO_LICENSE_API_URL` to the exact issuer from that license server's signed entitlement. Do not guess the value from the plan name.
+- `ERDBPRO_LICENSE_API_URL`: **Optional, leave it empty.** Default: `https://license.erdbuilderpro.com`. When set, the value is an origin without an endpoint path, and production must use HTTPS. The server accepts only licenses signed by the official license service, so pointing this variable to another license server makes license activation and checks fail.
+- `ERDBPRO_LICENSE_ISSUER`: **No longer used since version 3.5.9.** The official issuers are built into the server and the value from `.env` is ignored, so remove this variable. On versions 3.5.6 to 3.5.8, leave it empty so that the official issuers are used.
 - `ERDBPRO_LICENSE_STATE_FILE`: Optional full path to the license state file, for example `/app/data/.erdbpro/license-state.json` in Docker. Choose an absolute path on a persistent filesystem that the server process can write to. This variable only selects the path; it does not create or mount a volume. The file contains a client token and a signed entitlement, so treat it as a secret.
 - `ERDBPRO_INSTALLATION_IDENTITY_FILE`: Optional path override for the installation identity. When it is not set, `installation-identity.json` is created next to the license state file. This file contains a local private key and must be kept together with the state file.
+- `ERDBPRO_DEPLOYMENT_NAME`: Optional. The installation name sent to the license server and shown with the license data in ERDBPro SaaS, for example `Head Office Server`. Default `Self-host deployment`, maximum 100 characters. Do not include confidential information.
 - `ERDBPRO_LEGACY_TEAM_ID`: Optional. The UUID of an active Team that the administrator chooses to hold older Projects from an installation that predates the Team feature. Older Projects are not moved into a Team without this explicit mapping.
 
-The official public verification key is bundled with the server. Do not set a custom public key or key ID in production. For Free Personal, do not set the Team license client variables just to run a Personal Workspace.
+The official public verification key is bundled with the server and cannot be replaced through `.env`. For Free Personal, do not set the Team license client variables just to run a Personal Workspace.
 
 The server needs outbound HTTPS access to the license server. If the license server is unreachable, Teams keep working for up to 72 hours after the last successful check.
 
@@ -53,8 +54,9 @@ The correct path value differs for Docker, managed containers, VPS, and Vercel. 
 - `DATABASE_URL`: Database connection string.
   - **Pure PostgreSQL**: `postgresql://user:password@localhost:5432/database_name`.
   - **Supabase (legacy)**: the Supabase pooler string.
-- `PORT`: Server port (default `3000`).
-- `APP_TIMEZONE`: Time zone for time formatting and logs on the server, for example `Asia/Jakarta`. Default `UTC`. Timestamps in the database are still stored as absolute time (UTC).
+- `PORT`: Server port (default `3000`). In the Docker image, keep `3000` because the healthcheck uses that port; change only the host port, for example `-p 8080:3000`.
+- `HOST`: Optional. The address the server listens on, `0.0.0.0` by default in PostgreSQL mode. On a VPS without containers behind a reverse proxy, set it to `127.0.0.1` so the app port is not exposed directly to the network. Do not change it in the Docker image.
+- `APP_TIMEZONE`: Time zone for time formatting and logs on the server, for example `Asia/Jakarta`. When it is empty, the server uses `TZ`, then `UTC`. Timestamps in the database are still stored as absolute time (UTC).
 
 ## Secret Encryption (Required for Web/Self-host)
 AI API keys are stored encrypted in the database. On Desktop and CLI, the same key also encrypts DB Client connection credentials.
