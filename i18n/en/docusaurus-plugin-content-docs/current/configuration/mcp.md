@@ -19,16 +19,16 @@ MCP lets external AI applications such as Codex, Claude, and VS Code access ERD 
 MCP is available through two separate transports:
 
 - **Local stdio**: CLI through `erdbpro mcp` and Desktop through `erdbpro mcp --desktop`;
-- **Web Streamable HTTP**: Web App deployments through the HTTPS URL set by `MCP_PUBLIC_URL`, with the `local` (Pure PostgreSQL) or `supabase` OAuth provider.
+- **Web Streamable HTTP**: Web App deployments through the HTTPS URL set by `MCP_PUBLIC_URL`, with local OAuth (Pure PostgreSQL).
 
-Web MCP is disabled by default and cannot be enabled on Desktop or CLI. For a Pure PostgreSQL Web App, use local OAuth; Supabase Auth remains available as an alternative, read-only provider. Docker can expose Web MCP as long as it runs the Web App with PostgreSQL and a matching OAuth configuration.
+Web MCP is disabled by default and cannot be enabled on Desktop or CLI. Docker can expose Web MCP as long as it runs the Web App with PostgreSQL and a matching OAuth configuration.
 
 | Capability | Local MCP | Web MCP |
 | --- | --- | --- |
 | Transport | `stdio` | Streamable HTTP over HTTPS |
-| Authentication | Local installation user | OAuth 2.1 with PKCE (`local` or `supabase`) |
+| Authentication | Local installation user | OAuth 2.1 with PKCE |
 | Read Notes, Flowcharts, regular ERDs | Yes | Yes |
-| Create and edit Projects, Notes, Flowcharts, ERDs | Yes, with approval in the app | Yes, with approval in the app and the `mcp:write` scope (local OAuth only) |
+| Create and edit Projects, Notes, Flowcharts, ERDs | Yes, with approval in the app | Yes, with approval in the app and the `mcp:write` scope |
 | Drawings | No | Yes, read-only |
 | Search files by name or path (`workspace_search`) | Yes | Yes |
 | Find a workspace from a repository folder (`workspace_resolve_repository`) | Yes | No |
@@ -57,7 +57,7 @@ MCP_PUBLIC_URL=https://app.example.com/api/mcp
 The same domain needs no extra DNS. For a dedicated subdomain, point the subdomain's DNS and reverse proxy to the same ERD Builder Pro backend, enable TLS, preserve the `Host` header, then add the Web App origin to `CORS_ORIGINS`. The request path must exactly match the path in `MCP_PUBLIC_URL`.
 
 :::caution[Canonical URL]
-`MCP_PUBLIC_URL` is also the OAuth resource identifier. With the `supabase` provider, this URL must equal the JWT `aud` claim; with the `local` provider, this URL is used to bind the MCP resource and tokens. If the URL, domain, or path changes, reconnect clients so they get new tokens.
+`MCP_PUBLIC_URL` is also the OAuth resource identifier that binds the MCP resource and tokens. If the URL, domain, or path changes, reconnect clients so they get new tokens.
 :::
 
 ### Local OAuth for Pure PostgreSQL
@@ -81,33 +81,9 @@ A client that requests no scope gets only `mcp:read` (read-only). To create and 
 
 The local provider accepts only Pure PostgreSQL. It is not active on Desktop/CLI, must not be combined with `SUPABASE_URL`, and does not use `MCP_AUTH_ISSUER_URL`.
 
-### Supabase OAuth (optional)
+### Supabase OAuth (discontinued)
 
-Use the `supabase` provider if the Web App uses Supabase Auth:
-
-:::info[Supabase Auth is read-only]
-With `MCP_AUTH_PROVIDER=supabase`, Web MCP offers only the read tools. The `mcp:write` scope and the tools that create or edit documents are available only with the `local` provider.
-:::
-
-1. In **Supabase Dashboard > Authentication > URL Configuration**, set **Site URL** to the Web App domain that shows the login page.
-2. In **Authentication > OAuth Server**, enable OAuth 2.1 and set **Authorization Path** to `/oauth/consent`.
-3. Enable **Dynamic Client Registration** if MCP clients will register themselves automatically. If it is disabled, register each client manually.
-4. Create a **Custom Access Token Hook** that, for MCP OAuth tokens only, sets the `aud` claim exactly to the value of `MCP_PUBLIC_URL`. Keep all required Supabase claims and use `client_id` to limit the hook to allowed clients. See [Supabase Token Security](https://supabase.com/docs/guides/auth/oauth-server/token-security).
-5. Set the server variables and redeploy:
-
-```dotenv
-MCP_PUBLIC_URL=https://app.example.com/api/mcp
-MCP_AUTH_PROVIDER=supabase
-SUPABASE_URL=https://project-ref.supabase.co
-SUPABASE_ANON_KEY=your-anon-key
-
-# Only if Auth uses a custom domain/issuer
-# MCP_AUTH_ISSUER_URL=https://auth.example.com/auth/v1
-```
-
-The `/oauth/consent` page uses the existing Web App session. If the user is not logged in, the app shows the login page without discarding `authorization_id`; after logging in, the user returns to the consent page to approve or deny access.
-
-For details on dashboard settings and client registration, see [Supabase OAuth 2.1 Getting Started](https://supabase.com/docs/guides/auth/oauth-server/getting-started).
+The `supabase` provider works only in Supabase mode, which is [discontinued](./database-setup.md#mode-supabase). Older deployments that still use it get only the read tools. For a supported Web MCP, move the installation to pure PostgreSQL and use local OAuth.
 
 ### Verifying the deployment
 
@@ -117,7 +93,7 @@ For the `/api/mcp` endpoint, the metadata is at:
 curl https://app.example.com/.well-known/oauth-protected-resource/api/mcp
 ```
 
-The response must contain a `resource` that exactly matches `MCP_PUBLIC_URL`. With the `local` provider, `authorization_servers` uses the Web App root domain; with the `supabase` provider, the value points to the Supabase issuer. An MCP request without a token must be rejected with `401` and a `WWW-Authenticate` header:
+The response must contain a `resource` that exactly matches `MCP_PUBLIC_URL`. The `authorization_servers` value uses the Web App root domain. An MCP request without a token must be rejected with `401` and a `WWW-Authenticate` header:
 
 ```bash
 curl -i -X POST https://app.example.com/api/mcp \
@@ -360,7 +336,7 @@ Test the connection from the DB Client panel first. MCP uses the account, TLS mo
 
 ### Web MCP always returns `401`
 
-Make sure `MCP_PUBLIC_URL` exactly matches the URL entered in the client, including the `/api/mcp` path, and reconnect the client after changing it. For `MCP_AUTH_PROVIDER=local`, make sure `DATABASE_URL` is Pure PostgreSQL, `SUPABASE_URL` is not set, and the consent was approved by the correct Web App user. For `MCP_AUTH_PROVIDER=supabase`, the token must have an `iss` equal to `MCP_AUTH_ISSUER_URL` (or `${SUPABASE_URL}/auth/v1`), a `client_id` claim, an `exp` claim, and an `aud` claim that exactly matches `MCP_PUBLIC_URL`. A regular Web App session token has a different audience and is rejected on purpose.
+Make sure `MCP_PUBLIC_URL` exactly matches the URL entered in the client, including the `/api/mcp` path, and reconnect the client after changing it. For `MCP_AUTH_PROVIDER=local`, make sure `DATABASE_URL` is Pure PostgreSQL, `SUPABASE_URL` is not set, and the consent was approved by the correct Web App user. A regular Web App session token has a different audience and is rejected on purpose.
 
 ### OAuth metadata not found
 

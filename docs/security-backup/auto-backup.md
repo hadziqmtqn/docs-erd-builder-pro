@@ -31,6 +31,6 @@ Bila Anda perlu menyimpan backup tertentu lebih lama, unduh dan simpan di tempat
 - Uji pemulihan di lingkungan terpisah sesekali. Lihat [Restore & Pemulihan](./disaster-recovery.md).
 - Di Docker, pastikan folder backup berada di volume persisten atau storage dikonfigurasi. Lihat [Backup di Docker](../getting-started/deployment.md#backup-di-docker).
 
-## Supabase (Legacy)
+## Supabase (Dihentikan)
 
-Deployment Supabase lama tidak memiliki Auto Backup di aplikasi. Tombol **Create Backup** di mode itu memicu workflow GitHub Actions (`repository_dispatch` bernama `database-backup`) bila `GITHUB_TOKEN`, `GITHUB_REPO_OWNER`, dan `GITHUB_REPO_NAME` diisi. Workflow `auto-backup.yml` di repositori juga berjalan harian pukul 00:00 UTC, menjalankan `pg_dump` atas `SUPABASE_DB_URL`, lalu mengunggah hasilnya ke R2 di `erd-builder-pro/backups/`. Atur secret `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`, dan variabel `R2_*` di repositori GitHub Anda.
+Mode Supabase [sudah dihentikan](../configuration/database-setup.md#mode-supabase) dan tidak memiliki Auto Backup di aplikasi. Tombol **Create Backup** di mode itu memicu workflow GitHub Actions (`repository_dispatch` bernama `database-backup`) bila `GITHUB_TOKEN`, `GITHUB_REPO_OWNER`, dan `GITHUB_REPO_NAME` diisi. Workflow `auto-backup.yml` di repositori juga berjalan harian pukul 00:00 UTC, menjalankan `pg_dump` atas `SUPABASE_DB_URL`, lalu mengunggah hasilnya ke R2 di `erd-builder-pro/backups/`. Atur secret `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`, dan variabel `R2_*` di repositori GitHub Anda.

@@ -94,9 +94,9 @@ Check `ERDBPRO_LICENSE_STATE_FILE` and the persistent volume. See [Persistent Li
 - On Self-host, Teams require an active Commercial license. Without a license, **Add Team** shows the **Unlock Teams** dialog.
 - Desktop and CLI do not have Teams.
 
-## 11. 403 Error When Managing AI Models (Supabase Legacy)
+## 11. 403 Error When Managing AI Models (Supabase Mode)
 
-**Symptom**: 403 Forbidden when creating or editing data in **Settings → AI Configuration → AI Models** on a Supabase deployment.
+**Symptom**: 403 Forbidden when creating or editing data in **Settings → AI Configuration → AI Models** on a Supabase deployment. This mode is [discontinued](../configuration/database-setup.md#mode-supabase).
 
 **Cause**: The Supabase account does not have the `is_super_admin` flag or the `admin` role in its user metadata.
 

@@ -4,18 +4,20 @@ slug: /configuration/database-setup
 ---
 # Database Setup
 
-ERD Builder Pro supports three database modes. For a new Self-host installation, use **pure PostgreSQL**.
+ERD Builder Pro supports two database modes. For a new Self-host installation, use **pure PostgreSQL**.
 
-| Aspect | Pure PostgreSQL | Supabase (legacy) | SQLite |
-|:---|:---|:---|:---|
-| **Used by** | Self-host and Cloud | Older deployments that already use Supabase | Desktop and CLI |
-| **Authentication** | Local accounts (email + password); Cloud uses SSO | Supabase Auth | Automatic single-user login |
-| **Team Workspace** | Yes (Self-host with a Commercial license) | No | No |
-| **Notifications** | Yes | No | No |
-| **Extra env variables** | `ERD_ENCRYPTION_KEY` | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ERD_ENCRYPTION_KEY` | None |
-| **Create tables** | `npm run db:push:pg:local` | `sql/supabase/schema.sql` in the SQL Editor | Automatic |
-| **Generate client** | `npm run db:generate:pg:local` | `npm run db:generate:supabase` | `npm run db:generate:sqlite` |
-| **Run from source** | `npm run dev:pg:local` | `npm run dev` | `npm run dev:desktop` |
+| Aspect | Pure PostgreSQL | SQLite |
+|:---|:---|:---|
+| **Used by** | Self-host and Cloud | Desktop and CLI |
+| **Authentication** | Local accounts (email + password); Cloud uses SSO | Automatic single-user login |
+| **Team Workspace** | Yes (Self-host with a Commercial license) | No |
+| **Notifications** | Yes | No |
+| **Extra env variables** | `ERD_ENCRYPTION_KEY` | None |
+| **Create tables** | `npm run db:push:pg:local` | Automatic |
+| **Generate client** | `npm run db:generate:pg:local` | `npm run db:generate:sqlite` |
+| **Run from source** | `npm run dev:pg:local` | `npm run dev:desktop` |
+
+Supabase mode is discontinued. If you still use it, see [how to move your data](#mode-supabase).
 
 ---
 
@@ -32,15 +34,15 @@ The server selects the mode at *runtime*:
 
 - `DATABASE_URL` is empty, starts with `file:`, or ends with `.db` → **SQLite**.
 - `DATABASE_URL` starts with `postgresql://` without `SUPABASE_URL` or `VITE_SUPABASE_URL` → **Pure PostgreSQL**.
-- Any other database URL, or `SUPABASE_URL`/`VITE_SUPABASE_URL` is set → **Supabase**.
+- Any other database URL, or `SUPABASE_URL`/`VITE_SUPABASE_URL` is set → **Supabase** (discontinued).
 
 There are three Prisma schema files:
 
 | Prisma file | Mode | Table count |
 |:---|:---|:---|
-| `prisma/schema.pg.prisma` | Pure PostgreSQL | 44 |
-| `prisma/schema.prisma` | Supabase | 30 application tables + Supabase `auth` tables |
-| `prisma/schema.sqlite.prisma` | SQLite | 47 |
+| `prisma/schema.pg.prisma` | Pure PostgreSQL | 46 |
+| `prisma/schema.prisma` | Supabase (discontinued) | 30 application tables + Supabase `auth` tables |
+| `prisma/schema.sqlite.prisma` | SQLite | 49 |
 
 The `DB_VARIANT` variable (`pg`, `supabase`, or `sqlite`) only selects the schema file and migrations folder for Prisma CLI commands. The server still selects the mode from `DATABASE_URL`. The full table structure is in [Database Schema](../database-schema.mdx).
 
@@ -81,44 +83,9 @@ In Docker, the image entrypoint creates the database and tables automatically. S
 
 ---
 
-## Option B: Supabase (Legacy) {/* #opsi-b-supabase-legacy */}
+## Option B: SQLite (Desktop and CLI)
 
-This mode is only for deployments that already used Supabase. Supabase mode does not support Team Workspace or notifications. New installations should use pure PostgreSQL.
-
-### Schema
-- Base tables: run the contents of `sql/supabase/schema.sql` in the Supabase **SQL Editor**.
-- Tables added later, such as comments and discussions, are in the `prisma/migrations` folder (Supabase variant).
-
-### Prisma Client
-```bash
-npm run db:generate:supabase
-```
-`npm install` also runs this command automatically.
-
-### Configure `.env`
-```env
-DATABASE_URL="postgresql://user:pass@host:6543/db?pgbouncer=true&connection_limit=10"
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-ERD_ENCRYPTION_KEY="output-of-openssl-rand-hex-32"
-```
-
-If `pgbouncer=true` and `connection_limit` are missing from the URL, the server adds them.
-
-### User Accounts
-Supabase Auth manages accounts. To keep other people from using the app, turn off **Allow new users to sign up** in **Authentication → Settings**, then create accounts through **Authentication → Users → Add User**.
-
-### Run
-```bash
-npm run dev
-```
-
----
-
-## Option C: SQLite (Desktop and CLI)
-
-The Desktop app and CLI create and update the SQLite database automatically. You do not need to run any commands. The SQLite database has 47 tables: the PostgreSQL tables without the Web MCP OAuth tables, plus the DB Client tables (`db_accounts`, `db_catalogs`, `db_clients`, `db_client_layouts`, `db_client_queries`, `sql_queries`).
+The Desktop app and CLI create and update the SQLite database automatically. You do not need to run any commands. The SQLite database has 49 tables: the PostgreSQL tables without the Web MCP OAuth tables, plus the DB Client tables (`db_accounts`, `db_catalogs`, `db_clients`, `db_client_layouts`, `db_client_queries`, `sql_queries`).
 
 ### Running Desktop Mode from Source
 ```bash
@@ -140,6 +107,41 @@ npm run dev:tauri
 
 ---
 
+## Supabase Mode (Discontinued) {/* #mode-supabase */}
+
+:::caution[No longer developed]
+Supabase mode gets no new features or fixes, and its code will be removed in a later release. Do not use it for new installations. In version 3.5, file lists and file pages no longer open in this mode.
+:::
+
+The server runs in this mode when `SUPABASE_URL` or `VITE_SUPABASE_URL` is set. PostgreSQL mode cannot use the old database directly because the schemas differ. Move your data through a JSON file before you update to the release that removes this mode.
+
+### Moving Your Data to PostgreSQL
+
+1. Back up your Supabase database.
+2. Make your account an admin. Run this query in the Supabase **SQL Editor** with your email, then log out and log in again:
+
+   ```sql
+   UPDATE auth.users
+       SET raw_app_meta_data = raw_app_meta_data || '{"is_super_admin": true}'::jsonb
+       WHERE email = 'admin@example.com';
+   ```
+
+3. In the same browser, open `/api/guest/export` on your app's address, for example `https://erd.example.com/api/guest/export`, and save the result as a `.json` file.
+4. Set up a new installation with an empty PostgreSQL database. Leave all `SUPABASE_*` and `VITE_SUPABASE_*` variables empty.
+5. Create the SuperAdmin account, open **Settings → Import Data**, and choose the file.
+
+Each account exports its own data, and the import goes into the account that runs it.
+
+- **Included**: Projects, ERDs, Notes, Flowcharts, Drawings, and AI chats.
+- **Not included**: Trash items, version history, public links, comments, and AI configuration.
+- **Check your ERDs after the import**: default values, unique flags, table comments, indexes, check constraints, and `ON DELETE` and `ON UPDATE` rules are not included yet.
+
+:::note[Apps on Vercel]
+The export fails on Vercel because the database columns it needs are only added when a regular server starts. Run the app with the same configuration through Docker or `npm start`, then export from there.
+:::
+
+---
+
 ## Quick Script Reference
 
 | Command | Purpose | Schema |
@@ -148,7 +150,6 @@ npm run dev:tauri
 | `npm run db:push:pg:local` | Create/sync PostgreSQL tables | `schema.pg.prisma` |
 | `npm run db:migrate:pg:local` | Create a PostgreSQL migration | `schema.pg.prisma` |
 | `npm run db:seed:pg:local` | Seed PostgreSQL data | `schema.pg.prisma` |
-| `npm run db:generate:supabase` | Generate the Supabase Prisma Client | `schema.prisma` |
 | `npm run db:generate:sqlite` | Generate the SQLite Prisma Client | `schema.sqlite.prisma` |
 | `npm run db:push:sqlite` | Create `./data.db` | `schema.sqlite.prisma` |
 | `npm run db:seed:sqlite` | Seed SQLite | `schema.sqlite.prisma` |

@@ -14,7 +14,7 @@ This page shows the ERD Builder Pro 3.5.x database structure for **pure PostgreS
 |------|--------|--------|
 | **Pure PostgreSQL** (Self-host, Cloud) | `prisma/schema.pg.prisma` | 46 |
 | **SQLite** (Desktop, CLI) | `prisma/schema.sqlite.prisma` | 49 |
-| **Supabase** (legacy) | `prisma/schema.prisma` | 30 application tables + Supabase `auth` tables |
+| **Supabase** (discontinued) | `prisma/schema.prisma` | 30 application tables + Supabase `auth` tables |
 
 ## Database Structure Diagram
 
@@ -83,9 +83,9 @@ The SQLite database uses the same tables, with these differences:
 
 The Team tables exist in the SQLite schema, but Team features are not active on Desktop and CLI.
 
-## Supabase (Legacy)
+## Supabase (Discontinued)
 
-Supabase mode uses Supabase Auth (`auth.users`) instead of `users` and `sessions`, and has no Team, notification, storage, Web MCP OAuth, or MCP approval tables. Its base schema is in `sql/supabase/schema.sql`, and the later tables are in `prisma/migrations` in the application repository.
+Supabase mode is [discontinued](./configuration/database-setup.md#mode-supabase). It uses Supabase Auth (`auth.users`) instead of `users` and `sessions`, and has no Team, notification, storage, Web MCP OAuth, or MCP approval tables. Its base schema is in `sql/supabase/schema.sql`, and the later tables are in `prisma/migrations` in the application repository.
 
 ## Full PostgreSQL DDL
 

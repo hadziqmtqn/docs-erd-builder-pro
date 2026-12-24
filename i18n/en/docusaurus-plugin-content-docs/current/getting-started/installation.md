@@ -37,7 +37,7 @@ ERD_ENCRYPTION_KEY="output-of-openssl-rand-hex-32"
 ```
 
 - `DATABASE_URL` must start with `postgresql://`. Other prefixes such as `postgres://` are not recognized as plain PostgreSQL.
-- Leave all `SUPABASE_*` and `VITE_SUPABASE_*` variables empty. Setting any of them switches the server to Supabase mode (legacy).
+- Leave all `SUPABASE_*` and `VITE_SUPABASE_*` variables empty. Setting any of them switches the server to Supabase mode, which is discontinued.
 - Generate `ERD_ENCRYPTION_KEY` with `openssl rand -hex 32` and save the value. This key encrypts the AI API keys stored in the database.
 
 The full list of variables is in [Environment Variables](../configuration/env-variables.md).
@@ -68,5 +68,5 @@ npm start
 
 `npm start` runs the server with `NODE_ENV=production` and serves the build output from the `dist` folder. Make sure the database tables have been created, for example with `npm run db:push:pg:local`.
 
-## Supabase Mode (Legacy)
-Supabase mode is only for older deployments that already use it. New installations should use PostgreSQL. See [Database Setup](../configuration/database-setup.md#opsi-b-supabase-legacy).
+## Supabase Mode (Discontinued)
+Supabase mode is no longer developed. Do not use it for new installations. If you still use it, [move your data to PostgreSQL](../configuration/database-setup.md#mode-supabase).
