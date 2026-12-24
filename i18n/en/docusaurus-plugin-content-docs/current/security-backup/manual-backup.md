@@ -6,7 +6,7 @@ slug: /security-backup/manual-backup
 
 **Database Backup** creates a copy of the entire database from inside the app, then manages the backup history.
 
-:::info Availability
+:::info[Availability]
 - **Self-host (PostgreSQL)**: SuperAdmin only.
 - **Desktop and CLI**: available to the local user.
 - **Cloud**: not available. Cloud backups are managed at the infrastructure level by the ERD Builder Pro team.

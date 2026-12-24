@@ -138,7 +138,7 @@ Menu **Actions** (⋯) di header Note berisi **Calculation Guide**, **Copy Markd
 
 ### Import
 
-:::warning Experimental
+:::warning[Experimental]
 Hasil import bisa tidak sepenuhnya sama dengan dokumen asli.
 :::
 

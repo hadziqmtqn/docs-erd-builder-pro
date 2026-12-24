@@ -54,7 +54,7 @@ Ref: posts.user_id > users.id
 - **DBML → canvas**: diterapkan 1,5 detik setelah Anda berhenti mengetik, hanya bila kurung kurawal seimbang, teks memuat `Table`, dan DBML valid. DBML yang tidak valid tidak pernah diterapkan.
 - **Canvas → DBML**: teks dibuat ulang 0,8 detik setelah ada perubahan struktur. Menggeser posisi tabel tidak mengubah teks.
 
-:::caution DBML menggantikan skema
+:::caution[DBML menggantikan skema]
 Saat DBML diterapkan, tabel yang tidak ada di DBML **dihapus dari canvas**. Tabel yang namanya cocok (tanpa membedakan huruf besar-kecil) tetap mempertahankan posisi, warna, dan status collapse-nya. Setiap penerapan dapat dibatalkan dengan **Undo**.
 :::
 

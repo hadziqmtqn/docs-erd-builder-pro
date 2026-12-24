@@ -6,7 +6,7 @@ slug: /core-features/db-client
 
 **DB Client** membuka database yang sudah berjalan, misalnya database development atau staging, langsung dari ERD Builder Pro: melihat data, menjalankan query baca, dan membaca skema menjadi ERD.
 
-:::info Hanya Desktop dan CLI
+:::info[Hanya Desktop dan CLI]
 DB Client hanya tersedia di [aplikasi Desktop](../getting-started/desktop-app.md) dan [CLI](../getting-started/cli.md). Self-host Web dan Cloud tidak menyediakannya, karena server web tidak boleh menyimpan kredensial atau menjangkau database kantor. Fitur ini masih berlabel **Experimental**.
 :::
 

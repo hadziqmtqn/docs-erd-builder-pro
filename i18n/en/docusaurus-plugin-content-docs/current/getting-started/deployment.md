@@ -20,7 +20,7 @@ Team Workspace is available only when the server uses **plain PostgreSQL** (with
 
 The official image is available on Docker Hub as `bekenweb/erd-builder-pro`.
 
-:::warning Use PostgreSQL for servers
+:::warning[Use PostgreSQL for servers]
 If `DATABASE_URL` is empty or starts with `file:`, the container uses SQLite at `/app/data/erd-builder.db`. This mode is only for one person trying it out on a local computer. For a server that other people access, use PostgreSQL. Team Workspace is also available only on PostgreSQL.
 :::
 
@@ -181,7 +181,7 @@ For an installation that is already running, before changing the configuration o
 
 If you move from the default `/app/.erdbpro` to the `/app/data` volume, restore the old state to `/app/data/.erdbpro/` before starting the service with the new path. Do not let the runtime create a new installation identity to replace the old one; a changed identity can make the signatures of existing Teams stop matching. If the old license state is not available, do not assume that reactivation will automatically restore the old binding.
 
-:::caution If startup cannot write the license state
+:::caution[If startup cannot write the license state]
 Check that `ERDBPRO_LICENSE_STATE_FILE` points to persistent storage that is available and writable by the application process user. For Docker/Easypanel, make sure `/app/data` is actually a mount and the path in the variable is inside it. If you run `npm start` on a VPS without a container, do not use the Docker path `/app/data`; remove the override so the runtime uses the default in the working directory, or set a VPS path as in the table above.
 
 Also check that the version in the startup log matches the image you are testing. Before retrying on a paid deployment, make sure the old copies of `license-state.json` and `installation-identity.json` are safe.
