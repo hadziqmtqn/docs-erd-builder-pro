@@ -19,7 +19,7 @@ The restore runs in several stages: **Creating safety backup**, **Decompressing 
 
 - You may need to log in again, and unsaved changes in other tabs will be lost.
 - If the restore fails, the error message names the `PreRestore_…` backup that holds the data from before the restore.
-- Legacy Supabase mode does not support restoring from the app.
+- Supabase mode, which is [discontinued](../configuration/database-setup.md#mode-supabase), does not support restoring from the app.
 
 ## Import Database (Desktop and CLI)
 

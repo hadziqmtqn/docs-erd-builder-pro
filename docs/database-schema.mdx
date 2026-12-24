@@ -14,7 +14,7 @@ Halaman ini menampilkan struktur database ERD Builder Pro versi 3.5.x untuk mode
 |------|-------|--------------|
 | **PostgreSQL murni** (Self-host, Cloud) | `prisma/schema.pg.prisma` | 46 |
 | **SQLite** (Desktop, CLI) | `prisma/schema.sqlite.prisma` | 49 |
-| **Supabase** (legacy) | `prisma/schema.prisma` | 30 tabel aplikasi + tabel `auth` Supabase |
+| **Supabase** (dihentikan) | `prisma/schema.prisma` | 30 tabel aplikasi + tabel `auth` Supabase |
 
 ## Visualisasi Struktur Database
 
@@ -83,9 +83,9 @@ Database SQLite memakai tabel yang sama, dengan perbedaan berikut:
 
 Tabel Team tetap ada di skema SQLite, tetapi fitur Team tidak aktif di Desktop dan CLI.
 
-## Supabase (Legacy)
+## Supabase (Dihentikan)
 
-Mode Supabase memakai Supabase Auth (`auth.users`) sebagai pengganti `users` dan `sessions`, dan tidak memiliki tabel Team, notifikasi, storage, OAuth MCP Web, maupun persetujuan MCP. Skema dasarnya ada di `sql/supabase/schema.sql`, dan tabel tambahan ada di `prisma/migrations` pada repositori aplikasi.
+Mode Supabase [sudah dihentikan](./configuration/database-setup.md#mode-supabase). Mode ini memakai Supabase Auth (`auth.users`) sebagai pengganti `users` dan `sessions`, dan tidak memiliki tabel Team, notifikasi, storage, OAuth MCP Web, maupun persetujuan MCP. Skema dasarnya ada di `sql/supabase/schema.sql`, dan tabel tambahan ada di `prisma/migrations` pada repositori aplikasi.
 
 ## DDL Lengkap PostgreSQL
 

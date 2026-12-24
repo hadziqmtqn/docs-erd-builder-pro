@@ -37,7 +37,7 @@ ERD_ENCRYPTION_KEY="hasil-dari-openssl-rand-hex-32"
 ```
 
 - `DATABASE_URL` harus diawali `postgresql://`. Awalan lain seperti `postgres://` tidak dikenali sebagai PostgreSQL murni.
-- Biarkan semua variabel `SUPABASE_*` dan `VITE_SUPABASE_*` kosong. Mengisi salah satunya memindahkan server ke mode Supabase (legacy).
+- Biarkan semua variabel `SUPABASE_*` dan `VITE_SUPABASE_*` kosong. Mengisi salah satunya memindahkan server ke mode Supabase, yang sudah dihentikan.
 - Buat `ERD_ENCRYPTION_KEY` dengan `openssl rand -hex 32` dan simpan nilainya. Kunci ini mengenkripsi API key AI yang disimpan di database.
 
 Daftar lengkap variabel ada di [Environment Variables](../configuration/env-variables.md).
@@ -68,5 +68,5 @@ npm start
 
 `npm start` menjalankan server dengan `NODE_ENV=production` dan menyajikan hasil build dari folder `dist`. Pastikan tabel database sudah dibuat, misalnya dengan `npm run db:push:pg:local`.
 
-## Mode Supabase (Legacy)
-Mode Supabase hanya untuk deployment lama yang sudah memakainya. Instalasi baru sebaiknya memakai PostgreSQL. Lihat [Setup Database](../configuration/database-setup.md#opsi-b-supabase-legacy).
+## Mode Supabase (Dihentikan)
+Mode Supabase tidak lagi dikembangkan. Jangan memakainya untuk instalasi baru. Bila Anda masih memakainya, [pindahkan datanya ke PostgreSQL](../configuration/database-setup.md#mode-supabase).

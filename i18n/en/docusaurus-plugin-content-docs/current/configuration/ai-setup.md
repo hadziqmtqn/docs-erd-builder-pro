@@ -16,7 +16,7 @@ The AI Assistant needs an AI provider and an API key. Who configures them depend
 | **Self-host** | The SuperAdmin, in **Settings → AI Configuration**. All users of the instance use the SuperAdmin's configuration. |
 | **Desktop and CLI** | You, in **Settings → AI Configuration**. |
 | **Cloud** | The ERD Builder Pro team, from ERDBPro SaaS. The AI Configuration menu does not exist in Cloud. AI is available when your Team plan includes the AI Assistant and still has credits. |
-| **Supabase (legacy)** | Each user sets up their own configuration. |
+| **Supabase (discontinued)** | Each user sets up their own configuration. |
 
 ## Supported Providers
 

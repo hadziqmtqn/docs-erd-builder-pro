@@ -4,18 +4,20 @@ slug: /configuration/database-setup
 ---
 # Setup Database
 
-ERD Builder Pro mendukung tiga mode database. Untuk Self-host baru, gunakan **PostgreSQL murni**.
+ERD Builder Pro mendukung dua mode database. Untuk Self-host baru, gunakan **PostgreSQL murni**.
 
-| Aspek | PostgreSQL murni | Supabase (legacy) | SQLite |
-|:---|:---|:---|:---|
-| **Dipakai oleh** | Self-host dan Cloud | Deployment lama yang sudah memakai Supabase | Desktop dan CLI |
-| **Autentikasi** | Akun lokal (email + password); Cloud memakai SSO | Supabase Auth | Login otomatis satu pengguna |
-| **Team Workspace** | Ya (Self-host dengan lisensi Commercial) | Tidak | Tidak |
-| **Notifikasi** | Ya | Tidak | Tidak |
-| **Env tambahan** | `ERD_ENCRYPTION_KEY` | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ERD_ENCRYPTION_KEY` | Tidak ada |
-| **Membuat tabel** | `npm run db:push:pg:local` | `sql/supabase/schema.sql` di SQL Editor | Otomatis |
-| **Generate client** | `npm run db:generate:pg:local` | `npm run db:generate:supabase` | `npm run db:generate:sqlite` |
-| **Menjalankan dari source** | `npm run dev:pg:local` | `npm run dev` | `npm run dev:desktop` |
+| Aspek | PostgreSQL murni | SQLite |
+|:---|:---|:---|
+| **Dipakai oleh** | Self-host dan Cloud | Desktop dan CLI |
+| **Autentikasi** | Akun lokal (email + password); Cloud memakai SSO | Login otomatis satu pengguna |
+| **Team Workspace** | Ya (Self-host dengan lisensi Commercial) | Tidak |
+| **Notifikasi** | Ya | Tidak |
+| **Env tambahan** | `ERD_ENCRYPTION_KEY` | Tidak ada |
+| **Membuat tabel** | `npm run db:push:pg:local` | Otomatis |
+| **Generate client** | `npm run db:generate:pg:local` | `npm run db:generate:sqlite` |
+| **Menjalankan dari source** | `npm run dev:pg:local` | `npm run dev:desktop` |
+
+Mode Supabase sudah dihentikan. Bila Anda masih memakainya, lihat [cara memindahkan data](#mode-supabase).
 
 ---
 
@@ -32,15 +34,15 @@ Server memilih mode saat *runtime*:
 
 - `DATABASE_URL` kosong, diawali `file:`, atau berakhiran `.db` → **SQLite**.
 - `DATABASE_URL` diawali `postgresql://` tanpa `SUPABASE_URL` dan `VITE_SUPABASE_URL` → **PostgreSQL murni**.
-- URL database lain, atau `SUPABASE_URL`/`VITE_SUPABASE_URL` diisi → **Supabase**.
+- URL database lain, atau `SUPABASE_URL`/`VITE_SUPABASE_URL` diisi → **Supabase** (dihentikan).
 
 Ada tiga file skema Prisma:
 
 | File Prisma | Mode | Jumlah tabel |
 |:---|:---|:---|
-| `prisma/schema.pg.prisma` | PostgreSQL murni | 44 |
-| `prisma/schema.prisma` | Supabase | 30 tabel aplikasi + tabel `auth` Supabase |
-| `prisma/schema.sqlite.prisma` | SQLite | 47 |
+| `prisma/schema.pg.prisma` | PostgreSQL murni | 46 |
+| `prisma/schema.prisma` | Supabase (dihentikan) | 30 tabel aplikasi + tabel `auth` Supabase |
+| `prisma/schema.sqlite.prisma` | SQLite | 49 |
 
 Variabel `DB_VARIANT` (`pg`, `supabase`, atau `sqlite`) hanya memilih file skema dan folder migrasi untuk perintah Prisma CLI. Server tetap memilih mode dari `DATABASE_URL`. Struktur tabel lengkap ada di [Database Schema](../database-schema.mdx).
 
@@ -81,44 +83,9 @@ Di Docker, entrypoint image sudah membuat database dan tabel secara otomatis. Li
 
 ---
 
-## Opsi B: Supabase (Legacy) {/* #opsi-b-supabase-legacy */}
+## Opsi B: SQLite (Desktop dan CLI)
 
-Mode ini hanya untuk deployment yang sudah memakai Supabase sebelumnya. Mode Supabase tidak mendukung Team Workspace dan notifikasi. Instalasi baru sebaiknya memakai PostgreSQL murni.
-
-### Skema
-- Tabel dasar: jalankan isi `sql/supabase/schema.sql` di **SQL Editor** Supabase.
-- Tabel yang ditambahkan setelahnya, seperti komentar dan diskusi, ada di folder `prisma/migrations` (varian Supabase).
-
-### Prisma Client
-```bash
-npm run db:generate:supabase
-```
-`npm install` juga menjalankan perintah ini secara otomatis.
-
-### Konfigurasi `.env`
-```env
-DATABASE_URL="postgresql://user:pass@host:6543/db?pgbouncer=true&connection_limit=10"
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-ERD_ENCRYPTION_KEY="hasil-dari-openssl-rand-hex-32"
-```
-
-Bila `pgbouncer=true` dan `connection_limit` tidak ada di URL, server menambahkannya.
-
-### Akun Pengguna
-Supabase Auth mengelola akun. Agar aplikasi tidak bisa dipakai orang lain, matikan **Allow new users to sign up** di **Authentication → Settings**, lalu buat akun lewat **Authentication → Users → Add User**.
-
-### Menjalankan
-```bash
-npm run dev
-```
-
----
-
-## Opsi C: SQLite (Desktop dan CLI)
-
-Aplikasi Desktop dan CLI membuat serta memperbarui database SQLite secara otomatis. Anda tidak perlu menjalankan perintah apa pun. Database SQLite memiliki 47 tabel: tabel PostgreSQL tanpa tabel OAuth MCP Web, ditambah tabel DB Client (`db_accounts`, `db_catalogs`, `db_clients`, `db_client_layouts`, `db_client_queries`, `sql_queries`).
+Aplikasi Desktop dan CLI membuat serta memperbarui database SQLite secara otomatis. Anda tidak perlu menjalankan perintah apa pun. Database SQLite memiliki 49 tabel: tabel PostgreSQL tanpa tabel OAuth MCP Web, ditambah tabel DB Client (`db_accounts`, `db_catalogs`, `db_clients`, `db_client_layouts`, `db_client_queries`, `sql_queries`).
 
 ### Menjalankan Mode Desktop dari Source
 ```bash
@@ -140,6 +107,41 @@ npm run dev:tauri
 
 ---
 
+## Mode Supabase (Dihentikan) {/* #mode-supabase */}
+
+:::caution[Tidak lagi dikembangkan]
+Mode Supabase tidak menerima fitur atau perbaikan lagi, dan kodenya akan dihapus di rilis mendatang. Jangan memakainya untuk instalasi baru. Di versi 3.5, daftar file dan halaman file sudah tidak bisa dibuka di mode ini.
+:::
+
+Server berjalan di mode ini bila `SUPABASE_URL` atau `VITE_SUPABASE_URL` diisi. Mode PostgreSQL tidak bisa langsung memakai database lamanya karena skemanya berbeda. Pindahkan data Anda lewat file JSON sebelum memperbarui ke rilis yang menghapus mode ini.
+
+### Memindahkan Data ke PostgreSQL
+
+1. Buat backup database Supabase Anda.
+2. Jadikan akun Anda admin. Jalankan query ini di **SQL Editor** Supabase dengan email Anda, lalu logout dan login kembali:
+
+   ```sql
+   UPDATE auth.users
+       SET raw_app_meta_data = raw_app_meta_data || '{"is_super_admin": true}'::jsonb
+       WHERE email = 'admin@example.com';
+   ```
+
+3. Di browser yang sama, buka `/api/guest/export` di alamat aplikasi Anda, misalnya `https://erd.example.com/api/guest/export`, lalu simpan hasilnya sebagai file `.json`.
+4. Siapkan instalasi baru dengan database PostgreSQL yang kosong. Biarkan semua variabel `SUPABASE_*` dan `VITE_SUPABASE_*` kosong.
+5. Buat akun SuperAdmin, buka **Settings → Import Data**, lalu pilih file tersebut.
+
+Setiap akun mengekspor datanya sendiri, dan hasil impor masuk ke akun yang menjalankan impor.
+
+- **Ikut pindah**: Project, ERD, Notes, Flowchart, Drawings, dan percakapan AI.
+- **Tidak ikut**: isi Trash, riwayat versi, link publik, komentar, dan konfigurasi AI.
+- **Periksa ERD setelah impor**: nilai default, unique, komentar tabel, index, check constraint, serta aturan `ON DELETE` dan `ON UPDATE` belum ikut.
+
+:::note[Aplikasi di Vercel]
+Ekspor gagal di Vercel karena kolom database yang dibutuhkan hanya ditambahkan saat server biasa mulai. Jalankan aplikasi dengan konfigurasi yang sama lewat Docker atau `npm start`, lalu ekspor dari sana.
+:::
+
+---
+
 ## Referensi Cepat Script
 
 | Command | Tujuan | Skema |
@@ -148,7 +150,6 @@ npm run dev:tauri
 | `npm run db:push:pg:local` | Membuat/menyelaraskan tabel PostgreSQL | `schema.pg.prisma` |
 | `npm run db:migrate:pg:local` | Membuat migrasi PostgreSQL | `schema.pg.prisma` |
 | `npm run db:seed:pg:local` | Seed data PostgreSQL | `schema.pg.prisma` |
-| `npm run db:generate:supabase` | Generate Prisma Client Supabase | `schema.prisma` |
 | `npm run db:generate:sqlite` | Generate Prisma Client SQLite | `schema.sqlite.prisma` |
 | `npm run db:push:sqlite` | Membuat `./data.db` | `schema.sqlite.prisma` |
 | `npm run db:seed:sqlite` | Seed SQLite | `schema.sqlite.prisma` |

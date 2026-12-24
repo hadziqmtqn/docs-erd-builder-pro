@@ -13,7 +13,7 @@ The server selects the mode based on `DATABASE_URL` and the Supabase variables:
 | Mode | When active | Authentication | Team Workspace |
 | :--- | :--- | :--- | :--- |
 | **Pure PostgreSQL** (primary) | `DATABASE_URL` starts with `postgresql://` and neither `SUPABASE_URL` nor `VITE_SUPABASE_URL` is set | Local accounts (email + password) | Yes, with a Self-host Commercial license |
-| **Supabase** (legacy) | `SUPABASE_URL` or `VITE_SUPABASE_URL` is set, or a PostgreSQL URL with another prefix such as `postgres://` | Supabase Auth | No |
+| **Supabase** (discontinued) | `SUPABASE_URL` or `VITE_SUPABASE_URL` is set, or a PostgreSQL URL with another prefix such as `postgres://` | Supabase Auth | No |
 | **SQLite** (Desktop, CLI) | `DATABASE_URL` is empty, starts with `file:`, or ends with `.db` | Automatic single-user login | No |
 
 The official Cloud uses pure PostgreSQL plus `AUTH_MODE=sso` and is managed by the ERD Builder Pro team. Guides for each mode are in [Database Setup](./database-setup.md).
@@ -53,7 +53,6 @@ The correct path value differs for Docker, managed containers, VPS, and Vercel. 
 ## Core (Required)
 - `DATABASE_URL`: Database connection string.
   - **Pure PostgreSQL**: `postgresql://user:password@localhost:5432/database_name`.
-  - **Supabase (legacy)**: the Supabase pooler string.
 - `PORT`: Server port (default `3000`). In the Docker image, keep `3000` because the healthcheck uses that port; change only the host port, for example `-p 8080:3000`.
 - `HOST`: Optional. The address the server listens on, `0.0.0.0` by default in PostgreSQL mode. On a VPS without containers behind a reverse proxy, set it to `127.0.0.1` so the app port is not exposed directly to the network. Do not change it in the Docker image.
 - `APP_TIMEZONE`: Time zone for time formatting and logs on the server, for example `Asia/Jakarta`. When it is empty, the server uses `TZ`, then `UTC`. Timestamps in the database are still stored as absolute time (UTC).
@@ -76,8 +75,8 @@ Do not commit or share `ERD_ENCRYPTION_KEY`, the key file, or `.env`. If the key
 Do not set `AUTH_MODE` on Self-host. Without the Cloud SSO configuration, users cannot log in. Desktop and CLI always ignore this variable.
 :::
 
-## Supabase (Legacy)
-The following variables are **only for older Supabase deployments**. Leave them empty on pure PostgreSQL, because setting them switches the server to Supabase mode.
+## Supabase (Discontinued)
+Only Supabase mode reads the following variables, and that mode is [discontinued](./database-setup.md#mode-supabase). Leave them all empty, because setting them switches the server to that mode.
 
 - `SUPABASE_URL`: Supabase project API URL.
 - `SUPABASE_ANON_KEY`: The anon/public key the server uses to validate Supabase sessions.
@@ -89,9 +88,9 @@ The following variables are **only for older Supabase deployments**. Leave them 
 Public MCP runs only on the Web App over HTTPS. Desktop and CLI keep using local MCP over `stdio`.
 
 - `MCP_PUBLIC_URL`: Canonical HTTPS URL of the MCP Streamable HTTP endpoint, including the path, for example `https://app.example.com/api/mcp` or `https://mcp.example.com/api/mcp`. Setting this variable enables public MCP.
-- `MCP_AUTH_PROVIDER`: MCP OAuth provider: `local` for pure PostgreSQL or `supabase` for Supabase Auth. When it is empty, the server selects `supabase` when `SUPABASE_URL` is set and `local` otherwise; you should set it explicitly in deployments.
+- `MCP_AUTH_PROVIDER`: MCP OAuth provider. Set it to `local`, which works with pure PostgreSQL. When it is empty, the server also selects `local`, unless `SUPABASE_URL` is set. The value `supabase` is only for the discontinued Supabase mode.
 - `MCP_CONSENT_URL`: OAuth consent page URL for the `local` provider. The default is the origin of `MCP_PUBLIC_URL` with the path `/oauth/consent`.
-- `MCP_AUTH_ISSUER_URL`: OAuth issuer override, only for the `supabase` provider. Leave it empty to use `${SUPABASE_URL}/auth/v1`; set it only when Supabase Auth uses a custom domain.
+- `MCP_AUTH_ISSUER_URL`: Read only by the discontinued `supabase` provider. Leave it empty.
 
 For `MCP_AUTH_PROVIDER=local`, `DATABASE_URL` must point to pure PostgreSQL and `SUPABASE_URL` must not be set. See [Web MCP configuration](./mcp.md#mcp-web-public-api).
 
@@ -134,9 +133,9 @@ The **Feedback** menu in the app sends messages to the ERD Builder Pro team thro
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`: When set, the `/api/feedback` endpoint on this server forwards each feedback message to that Telegram chat. If either one is empty, the endpoint responds with `503`. Keep them on the server only; do not put them in `VITE_*` variables.
 - `VITE_FEEDBACK_API_URL`: Build-time variable that replaces the feedback endpoint used by the frontend.
 
-## GitHub (Legacy Supabase)
+## GitHub (Supabase Mode, Discontinued)
 
-- `GITHUB_TOKEN`, `GITHUB_REPO_OWNER`, `GITHUB_REPO_NAME`: Used only by the older Supabase mode to trigger the GitHub Actions backup workflow (a `repository_dispatch` named `database-backup`). Other modes do not use them.
+- `GITHUB_TOKEN`, `GITHUB_REPO_OWNER`, `GITHUB_REPO_NAME`: Used only by the discontinued Supabase mode to trigger the GitHub Actions backup workflow (a `repository_dispatch` named `database-backup`). Other modes do not use them.
 
 ## Network and Logging (Optional)
 
