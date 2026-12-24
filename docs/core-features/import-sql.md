@@ -27,17 +27,40 @@ CREATE TABLE posts (
 );
 ```
 
+## Bagian SQL yang Dibaca
+
+| Bagian SQL | Hasil di ERD |
+| :--- | :--- |
+| `PRIMARY KEY`, `NOT NULL`, `DEFAULT`, dan `UNIQUE` pada satu kolom | Properti kolom |
+| `CREATE INDEX`, `CREATE UNIQUE INDEX`, `UNIQUE` pada beberapa kolom, serta `KEY` dan `UNIQUE KEY` di MySQL | Index tabel |
+| `CHECK` | Constraint tabel, terlihat di DBML dan hasil export SQL |
+| `COMMENT ON` di PostgreSQL dan `COMMENT` di MySQL | Komentar tabel dan kolom |
+| `FOREIGN KEY` dan `REFERENCES` | Relasi beserta nama, `ON DELETE`, dan `ON UPDATE` |
+
+`ALTER TABLE` ikut dibaca untuk tabel yang dibuat di SQL yang sama. Karena itu hasil `pg_dump`, `mysqldump`, dan phpMyAdmin bisa langsung diimpor. Baris data di dalamnya dilewati.
+
 ## Bagaimana Hasilnya Digabungkan
 
 Import SQL **menambah dan memperbarui**, tidak pernah menghapus tabel atau kolom yang sudah ada.
 
-- **Tabel dengan nama yang sama dan kolom berbeda**: muncul langkah tinjauan yang menampilkan kolom baru, kolom yang berubah, dan **New Tables**. Klik **Apply Changes** untuk menerapkan atau **Cancel** untuk membatalkan.
-- **Tidak ada perbedaan kolom**: tabel langsung ditambahkan. Bila nama tabel sudah dipakai, tabel baru diberi nama `<nama>_imported_N`. Mengimpor SQL yang sama dua kali akan menggandakan tabel.
+- **Tabel dengan nama yang sama dan isi berbeda**: muncul langkah tinjauan yang menampilkan setiap perubahan pada kolom, default, `UNIQUE`, index, `CHECK`, komentar, dan foreign key, serta **New Tables**. Klik **Apply Changes** untuk menerapkan atau **Cancel** untuk membatalkan.
+- **Kolom yang ada di SQL** mengikuti SQL, termasuk tanda `UNIQUE`. Kolom, index, dan `CHECK` yang hanya ada di ERD tetap seperti semula.
+- **Tidak ada perbedaan**: tabel langsung ditambahkan. Bila nama tabel sudah dipakai, tabel baru diberi nama `<nama>_imported_N`. Mengimpor SQL yang sama dua kali akan menggandakan tabel.
 - **Foreign key** berubah menjadi relasi di canvas.
 
 Setelah selesai, muncul pesan *Success! N table(s) updated, M table(s) added.* Import dapat dibatalkan dengan **Undo**.
 
 ## Batasan dan Pesan Error
+
+Bagian SQL berikut tidak diimpor:
+
+- Index `FULLTEXT`, `SPATIAL`, dan index pada ekspresi seperti `lower(email)`.
+- Kondisi `WHERE`, panjang prefix, dan jenis index selain `BTREE` dan `HASH`. Index-nya tetap diimpor tanpa bagian itu, dan index unik dengan `WHERE` menjadi index biasa.
+- Nama foreign key yang memakai beberapa kolom. Setiap kolom menjadi satu relasi.
+- Presisi waktu seperti `DATETIME(3)`, dan `ON UPDATE CURRENT_TIMESTAMP`.
+- Zona waktu pada `timestamp with time zone`, yaitu cara `pg_dump` menulis `timestamptz`. Kolomnya terbaca sebagai `TIMESTAMP`.
+
+`DEFAULT` dan `CHECK` disimpan seperti tertulis. Bila skema PostgreSQL diexport ke MySQL atau sebaliknya, sesuaikan dulu nilai yang hanya dikenal satu database, misalnya `gen_random_uuid()`.
 
 | Pesan | Arti |
 | :--- | :--- |
