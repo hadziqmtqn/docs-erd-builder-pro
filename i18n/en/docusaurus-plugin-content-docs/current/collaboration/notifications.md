@@ -6,7 +6,7 @@ slug: /collaboration/notifications
 
 The notification center collects the Team activity you need to know about in one place.
 
-:::info Availability
+:::info[Availability]
 Notifications are available on Cloud and Self-host (PostgreSQL). Desktop, CLI, Guest, and public link pages do not show them.
 :::
 

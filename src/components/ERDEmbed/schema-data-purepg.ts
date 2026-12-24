@@ -1,4 +1,4 @@
-// Generated from prisma/schema.pg.prisma (erd-builder-pro 3.5.8-rc.2) via `prisma migrate diff --from-empty --script`.
+// Generated from prisma/schema.pg.prisma (erd-builder-pro 3.5.9) via `prisma migrate diff --from-empty --script`.
 // Regenerate instead of editing by hand.
 
 function colId(nodeId: string, name: string) {
@@ -34,7 +34,7 @@ export const purePgNodes = [
   {
     id: 'sessions',
     type: 'entity',
-    position: { x: 0, y: 507 },
+    position: { x: 0, y: 565 },
     data: {
       id: 'sessions',
       name: 'sessions',
@@ -45,6 +45,7 @@ export const purePgNodes = [
         { id: colId('sessions', 'user_id'), name: 'user_id', type: 'text', is_pk: false, is_nullable: false },
         { id: colId('sessions', 'email'), name: 'email', type: 'text', is_pk: false, is_nullable: false },
         { id: colId('sessions', 'name'), name: 'name', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('sessions', 'account_hint_ack'), name: 'account_hint_ack', type: 'text', is_pk: false, is_nullable: true },
         { id: colId('sessions', 'created_at'), name: 'created_at', type: 'timestamptz(3)', is_pk: false, is_nullable: false },
       ],
     },
@@ -52,7 +53,7 @@ export const purePgNodes = [
   {
     id: 'user_preferences',
     type: 'entity',
-    position: { x: 0, y: 797 },
+    position: { x: 0, y: 949 },
     data: {
       id: 'user_preferences',
       name: 'user_preferences',
@@ -73,7 +74,7 @@ export const purePgNodes = [
   {
     id: 'mcp_oauth_clients',
     type: 'entity',
-    position: { x: 0, y: 1180 },
+    position: { x: 0, y: 1401 },
     data: {
       id: 'mcp_oauth_clients',
       name: 'mcp_oauth_clients',
@@ -88,7 +89,7 @@ export const purePgNodes = [
   {
     id: 'mcp_oauth_authorizations',
     type: 'entity',
-    position: { x: 0, y: 1377 },
+    position: { x: 0, y: 1621 },
     data: {
       id: 'mcp_oauth_authorizations',
       name: 'mcp_oauth_authorizations',
@@ -135,6 +136,51 @@ export const purePgNodes = [
     },
   },
   {
+    id: 'mcp_proposals',
+    type: 'entity',
+    position: { x: 340, y: 521 },
+    data: {
+      id: 'mcp_proposals',
+      name: 'mcp_proposals',
+      color: '#3b82f6',
+      columns: [
+        { id: colId('mcp_proposals', 'id'), name: 'id', type: 'text', is_pk: true, is_nullable: false },
+        { id: colId('mcp_proposals', 'user_id'), name: 'user_id', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'session_id'), name: 'session_id', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'client_name'), name: 'client_name', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_proposals', 'client_label'), name: 'client_label', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_proposals', 'team_id'), name: 'team_id', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_proposals', 'summary'), name: 'summary', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'payload'), name: 'payload', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'preview'), name: 'preview', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'scope'), name: 'scope', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'status'), name: 'status', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'approved_by'), name: 'approved_by', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_proposals', 'result'), name: 'result', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_proposals', 'created_at'), name: 'created_at', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'expires_at'), name: 'expires_at', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'decided_at'), name: 'decided_at', type: 'text', is_pk: false, is_nullable: true },
+      ],
+    },
+  },
+  {
+    id: 'mcp_client_grants',
+    type: 'entity',
+    position: { x: 340, y: 1215 },
+    data: {
+      id: 'mcp_client_grants',
+      name: 'mcp_client_grants',
+      color: '#3b82f6',
+      columns: [
+        { id: colId('mcp_client_grants', 'user_id'), name: 'user_id', type: 'text', is_pk: true, is_nullable: false },
+        { id: colId('mcp_client_grants', 'client_name'), name: 'client_name', type: 'text', is_pk: true, is_nullable: false },
+        { id: colId('mcp_client_grants', 'client_label'), name: 'client_label', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_client_grants', 'category'), name: 'category', type: 'text', is_pk: true, is_nullable: false },
+        { id: colId('mcp_client_grants', 'created_at'), name: 'created_at', type: 'text', is_pk: false, is_nullable: false },
+      ],
+    },
+  },
+  {
     id: 'teams',
     type: 'entity',
     position: { x: 680, y: 0 },
@@ -159,7 +205,7 @@ export const purePgNodes = [
   {
     id: 'team_members',
     type: 'entity',
-    position: { x: 680, y: 414 },
+    position: { x: 680, y: 487 },
     data: {
       id: 'team_members',
       name: 'team_members',
@@ -178,7 +224,7 @@ export const purePgNodes = [
   {
     id: 'team_invitations',
     type: 'entity',
-    position: { x: 680, y: 735 },
+    position: { x: 680, y: 871 },
     data: {
       id: 'team_invitations',
       name: 'team_invitations',
@@ -197,7 +243,7 @@ export const purePgNodes = [
   {
     id: 'team_audit_events',
     type: 'entity',
-    position: { x: 680, y: 1056 },
+    position: { x: 680, y: 1255 },
     data: {
       id: 'team_audit_events',
       name: 'team_audit_events',
@@ -217,7 +263,7 @@ export const purePgNodes = [
   {
     id: 'project_access_grants',
     type: 'entity',
-    position: { x: 680, y: 1408 },
+    position: { x: 680, y: 1673 },
     data: {
       id: 'project_access_grants',
       name: 'project_access_grants',
@@ -259,7 +305,7 @@ export const purePgNodes = [
   {
     id: 'diagrams',
     type: 'entity',
-    position: { x: 1020, y: 445 },
+    position: { x: 1020, y: 521 },
     data: {
       id: 'diagrams',
       name: 'diagrams',
@@ -295,7 +341,7 @@ export const purePgNodes = [
   {
     id: 'notes',
     type: 'entity',
-    position: { x: 1020, y: 1293 },
+    position: { x: 1020, y: 1490 },
     data: {
       id: 'notes',
       name: 'notes',
@@ -355,7 +401,7 @@ export const purePgNodes = [
   {
     id: 'flowcharts',
     type: 'entity',
-    position: { x: 1360, y: 662 },
+    position: { x: 1360, y: 762 },
     data: {
       id: 'flowcharts',
       name: 'flowcharts',
@@ -405,7 +451,7 @@ export const purePgNodes = [
   {
     id: 'columns',
     type: 'entity',
-    position: { x: 1700, y: 352 },
+    position: { x: 1700, y: 418 },
     data: {
       id: 'columns',
       name: 'columns',
@@ -432,7 +478,7 @@ export const purePgNodes = [
   {
     id: 'relationships',
     type: 'entity',
-    position: { x: 1700, y: 921 },
+    position: { x: 1700, y: 1077 },
     data: {
       id: 'relationships',
       name: 'relationships',
@@ -458,7 +504,7 @@ export const purePgNodes = [
   {
     id: 'table_constraints',
     type: 'entity',
-    position: { x: 1700, y: 1459 },
+    position: { x: 1700, y: 1702 },
     data: {
       id: 'table_constraints',
       name: 'table_constraints',
@@ -496,7 +542,7 @@ export const purePgNodes = [
   {
     id: 'entity_changes',
     type: 'entity',
-    position: { x: 2040, y: 321 },
+    position: { x: 2040, y: 384 },
     data: {
       id: 'entity_changes',
       name: 'entity_changes',
@@ -536,7 +582,7 @@ export const purePgNodes = [
   {
     id: 'discussion_messages',
     type: 'entity',
-    position: { x: 2380, y: 352 },
+    position: { x: 2380, y: 418 },
     data: {
       id: 'discussion_messages',
       name: 'discussion_messages',
@@ -554,7 +600,7 @@ export const purePgNodes = [
   {
     id: 'discussion_reads',
     type: 'entity',
-    position: { x: 2380, y: 642 },
+    position: { x: 2380, y: 767 },
     data: {
       id: 'discussion_reads',
       name: 'discussion_reads',
@@ -569,7 +615,7 @@ export const purePgNodes = [
   {
     id: 'discussion_contexts',
     type: 'entity',
-    position: { x: 2380, y: 839 },
+    position: { x: 2380, y: 987 },
     data: {
       id: 'discussion_contexts',
       name: 'discussion_contexts',
@@ -586,7 +632,7 @@ export const purePgNodes = [
   {
     id: 'comment_threads',
     type: 'entity',
-    position: { x: 2380, y: 1098 },
+    position: { x: 2380, y: 1302 },
     data: {
       id: 'comment_threads',
       name: 'comment_threads',
@@ -611,7 +657,7 @@ export const purePgNodes = [
   {
     id: 'comment_messages',
     type: 'entity',
-    position: { x: 2380, y: 1605 },
+    position: { x: 2380, y: 1892 },
     data: {
       id: 'comment_messages',
       name: 'comment_messages',
@@ -644,7 +690,7 @@ export const purePgNodes = [
   {
     id: 'notifications',
     type: 'entity',
-    position: { x: 2720, y: 197 },
+    position: { x: 2720, y: 220 },
     data: {
       id: 'notifications',
       name: 'notifications',
@@ -698,7 +744,7 @@ export const purePgNodes = [
   {
     id: 'storage_usage',
     type: 'entity',
-    position: { x: 3060, y: 507 },
+    position: { x: 3060, y: 590 },
     data: {
       id: 'storage_usage',
       name: 'storage_usage',
@@ -715,7 +761,7 @@ export const purePgNodes = [
   {
     id: 'backups',
     type: 'entity',
-    position: { x: 3060, y: 766 },
+    position: { x: 3060, y: 879 },
     data: {
       id: 'backups',
       name: 'backups',
@@ -754,7 +800,7 @@ export const purePgNodes = [
   {
     id: 'ai_models',
     type: 'entity',
-    position: { x: 3400, y: 321 },
+    position: { x: 3400, y: 358 },
     data: {
       id: 'ai_models',
       name: 'ai_models',
@@ -773,7 +819,7 @@ export const purePgNodes = [
   {
     id: 'ai_chat_sessions',
     type: 'entity',
-    position: { x: 3400, y: 642 },
+    position: { x: 3400, y: 742 },
     data: {
       id: 'ai_chat_sessions',
       name: 'ai_chat_sessions',
@@ -794,7 +840,7 @@ export const purePgNodes = [
   {
     id: 'ai_chat_messages',
     type: 'entity',
-    position: { x: 3400, y: 1025 },
+    position: { x: 3400, y: 1194 },
     data: {
       id: 'ai_chat_messages',
       name: 'ai_chat_messages',
@@ -814,7 +860,7 @@ export const purePgNodes = [
   {
     id: 'ai_system_prompts',
     type: 'entity',
-    position: { x: 3400, y: 1377 },
+    position: { x: 3400, y: 1612 },
     data: {
       id: 'ai_system_prompts',
       name: 'ai_system_prompts',
@@ -854,7 +900,7 @@ export const purePgNodes = [
   {
     id: 'user_ai_rules',
     type: 'entity',
-    position: { x: 3740, y: 321 },
+    position: { x: 3740, y: 384 },
     data: {
       id: 'user_ai_rules',
       name: 'user_ai_rules',
@@ -895,7 +941,7 @@ export const purePgNodes = [
   {
     id: 'cloud_ai_usage_periods',
     type: 'entity',
-    position: { x: 4080, y: 414 },
+    position: { x: 4080, y: 461 },
     data: {
       id: 'cloud_ai_usage_periods',
       name: 'cloud_ai_usage_periods',
@@ -917,7 +963,7 @@ export const purePgNodes = [
   {
     id: 'cloud_ai_usage_requests',
     type: 'entity',
-    position: { x: 4080, y: 828 },
+    position: { x: 4080, y: 948 },
     data: {
       id: 'cloud_ai_usage_requests',
       name: 'cloud_ai_usage_requests',
@@ -941,7 +987,7 @@ export const purePgNodes = [
   {
     id: 'user_trial_surveys',
     type: 'entity',
-    position: { x: 4080, y: 1304 },
+    position: { x: 4080, y: 1504 },
     data: {
       id: 'user_trial_surveys',
       name: 'user_trial_surveys',

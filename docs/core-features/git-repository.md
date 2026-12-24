@@ -6,7 +6,7 @@ slug: /core-features/git-repository
 
 Panel **Repository Schema** menghubungkan sebuah ERD dengan repositori Git di komputer Anda, lalu membaca skema dari file migrasi atau SQL di repositori itu. Repositori dan branch aktif tidak pernah diubah.
 
-:::info Hanya Desktop dan CLI
+:::info[Hanya Desktop dan CLI]
 Panel ini hanya tersedia di aplikasi Desktop dan CLI, dan membutuhkan `git` terpasang di komputer.
 :::
 

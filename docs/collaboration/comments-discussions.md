@@ -11,7 +11,7 @@ Anggota Team dapat membahas file langsung di ERD Builder Pro. Ada dua jenis perc
 | **Komentar** | Masukan pada bagian tertentu | Tabel atau relasi ERD, simbol Flowchart, atau blok Notes |
 | **Diskusi** | Pertanyaan dan keputusan desain yang lebih umum | File, atau seluruh Project |
 
-:::info Khusus Team Workspace
+:::info[Khusus Team Workspace]
 Komentar dan diskusi hanya tersedia untuk file di Project Team. Personal Workspace, Desktop, dan CLI tidak memilikinya. Di Cloud, fitur ini juga mengikuti paket Team.
 :::
 

@@ -8,19 +8,19 @@ import { purePgNodes, purePgEdges } from '@site/src/components/ERDEmbed/schema-d
 
 # Database Schema
 
-Halaman ini menampilkan struktur database ERD Builder Pro versi 3.5.x untuk mode **PostgreSQL murni**, yang dipakai Self-host dan Cloud. Struktur ini berasal dari `prisma/schema.pg.prisma` di repositori aplikasi dan terdiri dari **44 tabel**.
+Halaman ini menampilkan struktur database ERD Builder Pro versi 3.5.x untuk mode **PostgreSQL murni**, yang dipakai Self-host dan Cloud. Struktur ini berasal dari `prisma/schema.pg.prisma` di repositori aplikasi dan terdiri dari **46 tabel** (versi 3.5.9).
 
 | Mode | Skema | Jumlah tabel |
 |------|-------|--------------|
-| **PostgreSQL murni** (Self-host, Cloud) | `prisma/schema.pg.prisma` | 44 |
-| **SQLite** (Desktop, CLI) | `prisma/schema.sqlite.prisma` | 47 |
+| **PostgreSQL murni** (Self-host, Cloud) | `prisma/schema.pg.prisma` | 46 |
+| **SQLite** (Desktop, CLI) | `prisma/schema.sqlite.prisma` | 49 |
 | **Supabase** (legacy) | `prisma/schema.prisma` | 30 tabel aplikasi + tabel `auth` Supabase |
 
 ## Visualisasi Struktur Database
 
 <FullscreenERD height="600px" nodes={purePgNodes} edges={purePgEdges} />
 
-:::tip Navigasi
+:::tip[Navigasi]
 Garis menghubungkan kolom foreign key ke kolom yang dirujuk. Gunakan tombol layar penuh untuk melihat seluruh diagram.
 :::
 
@@ -28,7 +28,7 @@ Garis menghubungkan kolom foreign key ke kolom yang dirujuk. Gunakan tombol laya
 
 | Warna | Kelompok |
 |-------|----------|
-| Biru | Akun, sesi, preferensi, dan OAuth MCP Web |
+| Biru | Akun, sesi, preferensi, dan MCP (OAuth dan persetujuan) |
 | Indigo | Team, anggota, dan akses Project |
 | Ungu | Project dan file (ERD, Notes, Drawings, Flowcharts) |
 | Hijau | Isi ERD dan Version History |
@@ -45,6 +45,8 @@ Garis menghubungkan kolom foreign key ke kolom yang dirujuk. Gunakan tombol laya
 | `sessions` | Sesi login. |
 | `user_preferences` | Preferensi pengguna, misalnya folder backup Desktop. |
 | `mcp_oauth_clients`, `mcp_oauth_authorizations`, `mcp_oauth_tokens` | OAuth untuk MCP Web dengan provider `local`. |
+| `mcp_proposals` | Perubahan yang diajukan agent lewat MCP, beserta keputusan pengguna. |
+| `mcp_client_grants` | Izin **Always allow** per klien MCP dan kategori. |
 | `teams` | Team Workspace. |
 | `team_members` | Anggota Team dan perannya (Manager atau Staff). |
 | `team_invitations` | Undangan anggota Team. |
@@ -83,7 +85,7 @@ Tabel Team tetap ada di skema SQLite, tetapi fitur Team tidak aktif di Desktop d
 
 ## Supabase (Legacy)
 
-Mode Supabase memakai Supabase Auth (`auth.users`) sebagai pengganti `users` dan `sessions`, dan tidak memiliki tabel Team, notifikasi, storage, maupun OAuth MCP Web. Skema dasarnya ada di `sql/supabase/schema.sql`, dan tabel tambahan ada di `prisma/migrations` pada repositori aplikasi.
+Mode Supabase memakai Supabase Auth (`auth.users`) sebagai pengganti `users` dan `sessions`, dan tidak memiliki tabel Team, notifikasi, storage, OAuth MCP Web, maupun persetujuan MCP. Skema dasarnya ada di `sql/supabase/schema.sql`, dan tabel tambahan ada di `prisma/migrations` pada repositori aplikasi.
 
 ## DDL Lengkap PostgreSQL
 
@@ -119,6 +121,7 @@ CREATE TABLE "sessions" (
     "user_id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "name" TEXT,
+    "account_hint_ack" TEXT,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "sessions_pkey" PRIMARY KEY ("id")
@@ -781,6 +784,39 @@ CREATE TABLE "notifications" (
     CONSTRAINT "notifications_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "mcp_proposals" (
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
+    "session_id" TEXT NOT NULL,
+    "client_name" TEXT,
+    "client_label" TEXT,
+    "team_id" TEXT,
+    "summary" TEXT NOT NULL,
+    "payload" TEXT NOT NULL,
+    "preview" TEXT NOT NULL,
+    "scope" TEXT NOT NULL DEFAULT '{}',
+    "status" TEXT NOT NULL,
+    "approved_by" TEXT,
+    "result" TEXT,
+    "created_at" TEXT NOT NULL,
+    "expires_at" TEXT NOT NULL,
+    "decided_at" TEXT,
+
+    CONSTRAINT "mcp_proposals_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "mcp_client_grants" (
+    "user_id" TEXT NOT NULL,
+    "client_name" TEXT NOT NULL,
+    "client_label" TEXT,
+    "category" TEXT NOT NULL,
+    "created_at" TEXT NOT NULL,
+
+    CONSTRAINT "mcp_client_grants_pkey" PRIMARY KEY ("user_id","client_name","category")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
@@ -993,6 +1029,9 @@ CREATE INDEX "notifications_scope_created" ON "notifications"("team_id", "projec
 
 -- CreateIndex
 CREATE UNIQUE INDEX "notifications_recipient_source_event_key" ON "notifications"("recipient_user_id", "source_event_id");
+
+-- CreateIndex
+CREATE INDEX "idx_mcp_proposals_user_status" ON "mcp_proposals"("user_id", "status");
 
 -- AddForeignKey
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION;

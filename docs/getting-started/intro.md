@@ -55,7 +55,7 @@ Berikut fitur besar yang sudah tersedia, sedang dikerjakan, atau direncanakan:
 | **DB Client** | ✅ Sudah Tersedia (Desktop dan CLI) |
 | **Git Repository** | ✅ Sudah Tersedia (Desktop dan CLI) |
 | **Integrasi MCP (baca)** | ✅ Sudah Tersedia (Experimental) |
-| **MCP: buat & edit file dengan persetujuan di aplikasi** | 🚧 Dalam Pengerjaan |
+| **MCP: buat & edit file dengan persetujuan di aplikasi** | ✅ Sudah Tersedia (Experimental, sejak 3.5.9) |
 | **Export Flowchart ke Mermaid** | 🔜 Dalam Rencana |
 | **Export spec project ke folder repositori** | 🔜 Dalam Rencana |
 

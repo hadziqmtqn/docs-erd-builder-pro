@@ -20,7 +20,7 @@ Team Workspace hanya tersedia bila server memakai **PostgreSQL murni** (tanpa Su
 
 Image resmi tersedia di Docker Hub sebagai `bekenweb/erd-builder-pro`.
 
-:::warning Gunakan PostgreSQL untuk server
+:::warning[Gunakan PostgreSQL untuk server]
 Bila `DATABASE_URL` kosong atau diawali `file:`, container memakai SQLite di `/app/data/erd-builder.db`. Mode ini hanya untuk dicoba sendiri oleh satu orang di komputer lokal. Untuk server yang diakses orang lain, gunakan PostgreSQL. Team Workspace juga hanya tersedia di PostgreSQL.
 :::
 
@@ -181,7 +181,7 @@ Untuk instalasi yang sudah berjalan, sebelum mengganti konfigurasi atau membuat 
 
 Jika berpindah dari default `/app/.erdbpro` ke volume `/app/data`, pulihkan state lama ke `/app/data/.erdbpro/` sebelum menjalankan service dengan path baru. Jangan biarkan runtime membuat installation identity baru untuk menggantikan identity lama; perubahan identity dapat membuat tanda tangan Team yang ada tidak cocok. Bila state lisensi lama tidak tersedia, jangan anggap pengaktifan ulang otomatis akan memulihkan binding lama.
 
-:::caution Jika startup tidak dapat menulis state lisensi
+:::caution[Jika startup tidak dapat menulis state lisensi]
 Periksa bahwa nilai `ERDBPRO_LICENSE_STATE_FILE` menunjuk ke storage persisten yang tersedia dan dapat ditulis oleh user proses aplikasi. Untuk Docker/Easypanel, pastikan `/app/data` benar-benar merupakan mount dan path variabel berada di dalamnya. Jika menjalankan `npm start` di VPS tanpa container, jangan gunakan path Docker `/app/data`; hilangkan override agar runtime memakai default di working directory atau atur path VPS seperti pada tabel di atas.
 
 Periksa juga versi pada log startup agar cocok dengan image yang sedang diuji. Sebelum mencoba ulang pada deployment berbayar, pastikan salinan lama `license-state.json` dan `installation-identity.json` sudah aman.

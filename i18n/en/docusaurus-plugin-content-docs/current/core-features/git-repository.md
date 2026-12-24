@@ -6,7 +6,7 @@ slug: /core-features/git-repository
 
 The **Repository Schema** panel links an ERD to a Git repository on your computer, then reads the schema from migration or SQL files in that repository. The repository and the active branch are never changed.
 
-:::info Desktop and CLI only
+:::info[Desktop and CLI only]
 This panel is only available in the Desktop app and the CLI, and requires `git` to be installed on the computer.
 :::
 

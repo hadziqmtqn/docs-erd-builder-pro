@@ -104,6 +104,7 @@ On Windows and Linux, replace `⌘` with `Ctrl`, `⌥` with `Alt`, and `⇧` wit
 | **Bold** | `⌘ B` | `Ctrl B` |
 | **Italic** | `⌘ I` | `Ctrl I` |
 | **Underline** | `⌘ U` | `Ctrl U` |
+| **Strikethrough** | `⇧ ⌘ S` | `Ctrl Shift S` |
 | **Inline Code** | `⌘ E` | `Ctrl E` |
 | **Align Left / Center / Right** | `⇧ ⌘ L` / `⇧ ⌘ C` / `⇧ ⌘ R` | `Ctrl Shift L` / `C` / `R` |
 | **Justify** | `⇧ ⌘ J` | `Ctrl Shift J` |
@@ -129,7 +130,7 @@ On Windows and Linux, replace `⌘` with `Ctrl`, `⌥` with `Alt`, and `⇧` wit
 | **Export** | `⇧ ⌘ E` | `Ctrl Shift E` |
 | **Undo / Redo** | `⌘ Z` / `⇧ ⌘ Z` | `Ctrl Z` / `Ctrl Y` |
 
-Strikethrough, Lucide Icon, Divider, and Link have no working shortcut yet; use the bubble menu or the Slash Menu. `⌘K` / `Ctrl+K` opens [Search](../workspace/search-and-filter.md), not the link dialog.
+Lucide Icon, Divider, and Link have no working shortcut yet; use the bubble menu or the Slash Menu. `⌘K` / `Ctrl+K` opens [Search](../workspace/search-and-filter.md), not the link dialog.
 
 ## Import & Export
 
@@ -137,7 +138,7 @@ The **Actions** menu (⋯) in the Note header contains **Calculation Guide**, **
 
 ### Import
 
-:::warning Experimental
+:::warning[Experimental]
 The imported result may not fully match the original document.
 :::
 

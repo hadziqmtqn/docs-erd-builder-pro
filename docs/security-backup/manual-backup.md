@@ -6,7 +6,7 @@ slug: /security-backup/manual-backup
 
 **Database Backup** membuat salinan seluruh database dari dalam aplikasi, lalu mengelola riwayatnya.
 
-:::info Ketersediaan
+:::info[Ketersediaan]
 - **Self-host (PostgreSQL)**: hanya SuperAdmin.
 - **Desktop dan CLI**: tersedia untuk pengguna lokal.
 - **Cloud**: tidak tersedia. Backup Cloud dikelola di infrastruktur oleh tim ERD Builder Pro.

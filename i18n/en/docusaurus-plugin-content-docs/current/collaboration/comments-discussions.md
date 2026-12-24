@@ -11,7 +11,7 @@ Team members can discuss files directly in ERD Builder Pro. There are two kinds 
 | **Comments** | Feedback on a specific part | An ERD table or relationship, a Flowchart symbol, or a Notes block |
 | **Discussions** | Broader questions and design decisions | A file, or the whole Project |
 
-:::info Team Workspace only
+:::info[Team Workspace only]
 Comments and discussions are available only for files in Team Projects. Personal Workspace, Desktop, and CLI do not have them. On Cloud, this feature also depends on the Team's plan.
 :::
 

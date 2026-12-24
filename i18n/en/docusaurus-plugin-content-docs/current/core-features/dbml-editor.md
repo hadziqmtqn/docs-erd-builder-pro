@@ -54,7 +54,7 @@ Ref: posts.user_id > users.id
 - **DBML → canvas**: applied 1.5 seconds after you stop typing, only when the curly braces are balanced, the text contains `Table`, and the DBML is valid. Invalid DBML is never applied.
 - **Canvas → DBML**: the text is regenerated 0.8 seconds after a structural change. Moving a table does not change the text.
 
-:::caution DBML replaces the schema
+:::caution[DBML replaces the schema]
 When DBML is applied, tables that are not in the DBML are **removed from the canvas**. Tables whose names match (case-insensitively) keep their position, color, and collapsed state. Each change applied this way can be undone with **Undo**.
 :::
 
