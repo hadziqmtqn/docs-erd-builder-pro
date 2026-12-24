@@ -30,7 +30,7 @@ R2_BUCKET_NAME=erd-builder-pro-storage
 
 `R2_ACCOUNT_ID` boleh berupa ID akun saja atau endpoint `https://<account-id>.r2.cloudflarestorage.com`. Restart server setelah mengubah variabel.
 
-:::warning Jangan isi `R2_PUBLIC_URL`
+:::warning[Jangan isi `R2_PUBLIC_URL`]
 Gambar Notes dan Drawings selalu diperlakukan sebagai aset privat. Bila `R2_PUBLIC_URL` diisi, setiap unggahan ditolak dengan pesan *Private document assets require storage without a public URL.* Kosongkan variabel ini.
 :::
 
@@ -44,7 +44,7 @@ Di Desktop dan CLI, Anda bisa mengisi storage dari **Settings → Storage** tanp
 - Setiap kali dokumen dibuka, termasuk lewat link publik, server membuat signed URL baru yang berlaku 15 menit.
 - Unggahan dan tampilan gambar tidak memerlukan aturan CORS di bucket.
 
-:::tip CORS untuk export Notes
+:::tip[CORS untuk export Notes]
 Export Notes ke PDF atau Word mengambil gambar langsung dari bucket di browser. Bila gambar tidak ikut di hasil export, tambahkan aturan CORS `GET` untuk domain aplikasi Anda di **Settings → CORS Policy** bucket:
 
 ```json

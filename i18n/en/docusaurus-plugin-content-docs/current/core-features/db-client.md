@@ -6,7 +6,7 @@ slug: /core-features/db-client
 
 **DB Client** opens a database that is already running, such as a development or staging database, directly from ERD Builder Pro: view data, run read-only queries, and read the schema into an ERD.
 
-:::info Desktop and CLI only
+:::info[Desktop and CLI only]
 DB Client is only available in the [Desktop app](../getting-started/desktop-app.md) and the [CLI](../getting-started/cli.md). Self-host Web and Cloud do not provide it, because the web server must not store credentials or reach office databases. This feature is still labeled **Experimental**.
 :::
 

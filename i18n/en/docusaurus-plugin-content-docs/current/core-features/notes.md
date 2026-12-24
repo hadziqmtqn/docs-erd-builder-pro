@@ -138,7 +138,7 @@ The **Actions** menu (⋯) in the Note header contains **Calculation Guide**, **
 
 ### Import
 
-:::warning Experimental
+:::warning[Experimental]
 The imported result may not fully match the original document.
 :::
 

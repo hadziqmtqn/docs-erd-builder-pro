@@ -30,7 +30,7 @@ R2_BUCKET_NAME=erd-builder-pro-storage
 
 `R2_ACCOUNT_ID` can be the account ID alone or the endpoint `https://<account-id>.r2.cloudflarestorage.com`. Restart the server after changing the variables.
 
-:::warning Do not set `R2_PUBLIC_URL`
+:::warning[Do not set `R2_PUBLIC_URL`]
 Notes and Drawings images are always treated as private assets. If `R2_PUBLIC_URL` is set, every upload is rejected with the message *Private document assets require storage without a public URL.* Leave this variable empty.
 :::
 
@@ -44,7 +44,7 @@ In Desktop and CLI, you can set up storage from **Settings → Storage** without
 - Each time the document is opened, including through a public link, the server creates a new signed URL that is valid for 15 minutes.
 - Uploading and displaying images does not require CORS rules on the bucket.
 
-:::tip CORS for Notes export
+:::tip[CORS for Notes export]
 Exporting Notes to PDF or Word fetches images directly from the bucket in the browser. If images are missing from the exported file, add a `GET` CORS rule for your app's domain in the bucket's **Settings → CORS Policy**:
 
 ```json

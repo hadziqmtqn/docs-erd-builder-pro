@@ -6,7 +6,7 @@ slug: /collaboration/notifications
 
 Pusat notifikasi mengumpulkan aktivitas Team yang perlu Anda ketahui dalam satu tempat.
 
-:::info Ketersediaan
+:::info[Ketersediaan]
 Notifikasi tersedia di Cloud dan Self-host (PostgreSQL). Desktop, CLI, Guest, dan halaman link publik tidak menampilkannya.
 :::
 
