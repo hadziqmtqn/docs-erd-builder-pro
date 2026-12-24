@@ -118,7 +118,8 @@ The server runs in this mode when `SUPABASE_URL` or `VITE_SUPABASE_URL` is set. 
 ### Moving Your Data to PostgreSQL
 
 1. Back up your Supabase database.
-2. Make your account an admin. Run this query in the Supabase **SQL Editor** with your email, then log out and log in again:
+2. Update the old app to version 3.5.10. Exports from earlier versions leave out some ERD details: default values, unique flags, table comments, indexes, check constraints, and `ON DELETE` and `ON UPDATE` rules.
+3. Make your account an admin. Run this query in the Supabase **SQL Editor** with your email, then log out and log in again:
 
    ```sql
    UPDATE auth.users
@@ -126,15 +127,14 @@ The server runs in this mode when `SUPABASE_URL` or `VITE_SUPABASE_URL` is set. 
        WHERE email = 'admin@example.com';
    ```
 
-3. In the same browser, open `/api/guest/export` on your app's address, for example `https://erd.example.com/api/guest/export`, and save the result as a `.json` file.
-4. Set up a new installation with an empty PostgreSQL database. Leave all `SUPABASE_*` and `VITE_SUPABASE_*` variables empty.
-5. Create the SuperAdmin account, open **Settings → Import Data**, and choose the file.
+4. In the same browser, open `/api/guest/export` on your app's address, for example `https://erd.example.com/api/guest/export`, and save the result as a `.json` file.
+5. Set up a new installation of version 3.5.10 or later with an empty PostgreSQL database. Leave all `SUPABASE_*` and `VITE_SUPABASE_*` variables empty.
+6. Create the SuperAdmin account, open **Settings → Import Data**, and choose the file.
 
 Each account exports its own data, and the import goes into the account that runs it.
 
 - **Included**: Projects, ERDs, Notes, Flowcharts, Drawings, and AI chats.
 - **Not included**: Trash items, version history, public links, comments, and AI configuration.
-- **Check your ERDs after the import**: default values, unique flags, table comments, indexes, check constraints, and `ON DELETE` and `ON UPDATE` rules are not included yet.
 
 :::note[Apps on Vercel]
 The export fails on Vercel because the database columns it needs are only added when a regular server starts. Run the app with the same configuration through Docker or `npm start`, then export from there.
