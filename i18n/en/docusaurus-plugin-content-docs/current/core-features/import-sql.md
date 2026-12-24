@@ -27,17 +27,40 @@ CREATE TABLE posts (
 );
 ```
 
+## What Is Read from the SQL
+
+| SQL | Result in the ERD |
+| :--- | :--- |
+| `PRIMARY KEY`, `NOT NULL`, `DEFAULT`, and `UNIQUE` on one column | Column properties |
+| `CREATE INDEX`, `CREATE UNIQUE INDEX`, `UNIQUE` on several columns, and `KEY` and `UNIQUE KEY` in MySQL | Table indexes |
+| `CHECK` | Table constraints, visible in DBML and in the SQL export |
+| `COMMENT ON` in PostgreSQL and `COMMENT` in MySQL | Table and column comments |
+| `FOREIGN KEY` and `REFERENCES` | Relationships with their name, `ON DELETE`, and `ON UPDATE` |
+
+`ALTER TABLE` is also read for tables created in the same SQL, so the output of `pg_dump`, `mysqldump`, and phpMyAdmin can be imported as it is. The data rows in it are skipped.
+
 ## How Results Are Merged
 
 Import SQL **adds and updates**; it never deletes existing tables or columns.
 
-- **Tables with the same name and different columns**: a review step appears that shows new columns, changed columns, and **New Tables**. Click **Apply Changes** to apply them or **Cancel** to cancel.
-- **No column differences**: the tables are added directly. If a table name is already taken, the new table is named `<name>_imported_N`. Importing the same SQL twice duplicates the tables.
+- **Tables with the same name and different content**: a review step appears that shows every change to columns, defaults, `UNIQUE`, indexes, `CHECK`, comments, and foreign keys, along with **New Tables**. Click **Apply Changes** to apply them or **Cancel** to cancel.
+- **Columns listed in the SQL** follow the SQL, including the `UNIQUE` mark. Columns, indexes, and `CHECK` constraints that exist only in the ERD stay as they are.
+- **No differences**: the tables are added directly. If a table name is already taken, the new table is named `<name>_imported_N`. Importing the same SQL twice duplicates the tables.
 - **Foreign keys** become relationships on the canvas.
 
 When it finishes, the message *Success! N table(s) updated, M table(s) added.* appears. The import can be undone with **Undo**.
 
 ## Limits and Error Messages
+
+These parts of the SQL are not imported:
+
+- `FULLTEXT` and `SPATIAL` indexes, and indexes on an expression such as `lower(email)`.
+- The `WHERE` condition, the prefix length, and index types other than `BTREE` and `HASH`. The index itself is imported without them, and a unique index with `WHERE` becomes a normal index.
+- The name of a foreign key that uses several columns. Each column becomes one relationship.
+- The precision of a time such as `DATETIME(3)`, and `ON UPDATE CURRENT_TIMESTAMP`.
+- The time zone of `timestamp with time zone`, which is how `pg_dump` writes `timestamptz`. The column is read as `TIMESTAMP`.
+
+`DEFAULT` and `CHECK` are kept as written. When you export a PostgreSQL schema to MySQL or the other way round, first change values that only one database knows, such as `gen_random_uuid()`.
 
 | Message | Meaning |
 | :--- | :--- |
