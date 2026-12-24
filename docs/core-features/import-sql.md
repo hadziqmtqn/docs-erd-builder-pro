@@ -59,6 +59,7 @@ Bagian SQL berikut tidak diimpor:
 - Nama foreign key yang memakai beberapa kolom. Setiap kolom menjadi satu relasi.
 - Presisi waktu seperti `DATETIME(3)`, dan `ON UPDATE CURRENT_TIMESTAMP`.
 - Zona waktu pada `timestamp with time zone`, yaitu cara `pg_dump` menulis `timestamptz`. Kolomnya terbaca sebagai `TIMESTAMP`.
+- `DEFAULT` pada kolom array seperti `integer[]`, dan `DEFAULT nextval(…)` pada kolom `serial`. Kolomnya tetap diimpor.
 
 `DEFAULT` dan `CHECK` disimpan seperti tertulis. Bila skema PostgreSQL diexport ke MySQL atau sebaliknya, sesuaikan dulu nilai yang hanya dikenal satu database, misalnya `gen_random_uuid()`.
 

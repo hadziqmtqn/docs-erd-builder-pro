@@ -59,6 +59,7 @@ These parts of the SQL are not imported:
 - The name of a foreign key that uses several columns. Each column becomes one relationship.
 - The precision of a time such as `DATETIME(3)`, and `ON UPDATE CURRENT_TIMESTAMP`.
 - The time zone of `timestamp with time zone`, which is how `pg_dump` writes `timestamptz`. The column is read as `TIMESTAMP`.
+- The `DEFAULT` of an array column such as `integer[]`, and `DEFAULT nextval(…)` of a `serial` column. The column itself is imported.
 
 `DEFAULT` and `CHECK` are kept as written. When you export a PostgreSQL schema to MySQL or the other way round, first change values that only one database knows, such as `gen_random_uuid()`.
 
