@@ -104,6 +104,7 @@ Di Windows dan Linux, ganti `⌘` dengan `Ctrl`, `⌥` dengan `Alt`, dan `⇧` d
 | **Bold** | `⌘ B` | `Ctrl B` |
 | **Italic** | `⌘ I` | `Ctrl I` |
 | **Underline** | `⌘ U` | `Ctrl U` |
+| **Strikethrough** | `⇧ ⌘ S` | `Ctrl Shift S` |
 | **Inline Code** | `⌘ E` | `Ctrl E` |
 | **Align Left / Center / Right** | `⇧ ⌘ L` / `⇧ ⌘ C` / `⇧ ⌘ R` | `Ctrl Shift L` / `C` / `R` |
 | **Justify** | `⇧ ⌘ J` | `Ctrl Shift J` |
@@ -129,7 +130,7 @@ Di Windows dan Linux, ganti `⌘` dengan `Ctrl`, `⌥` dengan `Alt`, dan `⇧` d
 | **Export** | `⇧ ⌘ E` | `Ctrl Shift E` |
 | **Undo / Redo** | `⌘ Z` / `⇧ ⌘ Z` | `Ctrl Z` / `Ctrl Y` |
 
-Strikethrough, Lucide Icon, Divider, dan Link belum memiliki shortcut yang berfungsi; gunakan bubble menu atau Slash Menu. `⌘K` / `Ctrl+K` membuka [Search](../workspace/search-and-filter.md), bukan dialog link.
+Lucide Icon, Divider, dan Link belum memiliki shortcut yang berfungsi; gunakan bubble menu atau Slash Menu. `⌘K` / `Ctrl+K` membuka [Search](../workspace/search-and-filter.md), bukan dialog link.
 
 ## Import & Export
 

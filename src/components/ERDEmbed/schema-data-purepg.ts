@@ -1,4 +1,4 @@
-// Generated from prisma/schema.pg.prisma (erd-builder-pro 3.5.8-rc.2) via `prisma migrate diff --from-empty --script`.
+// Generated from prisma/schema.pg.prisma (erd-builder-pro 3.5.9) via `prisma migrate diff --from-empty --script`.
 // Regenerate instead of editing by hand.
 
 function colId(nodeId: string, name: string) {
@@ -45,6 +45,7 @@ export const purePgNodes = [
         { id: colId('sessions', 'user_id'), name: 'user_id', type: 'text', is_pk: false, is_nullable: false },
         { id: colId('sessions', 'email'), name: 'email', type: 'text', is_pk: false, is_nullable: false },
         { id: colId('sessions', 'name'), name: 'name', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('sessions', 'account_hint_ack'), name: 'account_hint_ack', type: 'text', is_pk: false, is_nullable: true },
         { id: colId('sessions', 'created_at'), name: 'created_at', type: 'timestamptz(3)', is_pk: false, is_nullable: false },
       ],
     },
@@ -52,7 +53,7 @@ export const purePgNodes = [
   {
     id: 'user_preferences',
     type: 'entity',
-    position: { x: 0, y: 797 },
+    position: { x: 0, y: 828 },
     data: {
       id: 'user_preferences',
       name: 'user_preferences',
@@ -73,7 +74,7 @@ export const purePgNodes = [
   {
     id: 'mcp_oauth_clients',
     type: 'entity',
-    position: { x: 0, y: 1180 },
+    position: { x: 0, y: 1211 },
     data: {
       id: 'mcp_oauth_clients',
       name: 'mcp_oauth_clients',
@@ -88,7 +89,7 @@ export const purePgNodes = [
   {
     id: 'mcp_oauth_authorizations',
     type: 'entity',
-    position: { x: 0, y: 1377 },
+    position: { x: 0, y: 1408 },
     data: {
       id: 'mcp_oauth_authorizations',
       name: 'mcp_oauth_authorizations',
@@ -131,6 +132,51 @@ export const purePgNodes = [
         { id: colId('mcp_oauth_tokens', 'expires_at'), name: 'expires_at', type: 'timestamptz(3)', is_pk: false, is_nullable: false },
         { id: colId('mcp_oauth_tokens', 'revoked_at'), name: 'revoked_at', type: 'timestamptz(3)', is_pk: false, is_nullable: true },
         { id: colId('mcp_oauth_tokens', 'created_at'), name: 'created_at', type: 'timestamptz(3)', is_pk: false, is_nullable: false },
+      ],
+    },
+  },
+  {
+    id: 'mcp_proposals',
+    type: 'entity',
+    position: { x: 340, y: 445 },
+    data: {
+      id: 'mcp_proposals',
+      name: 'mcp_proposals',
+      color: '#3b82f6',
+      columns: [
+        { id: colId('mcp_proposals', 'id'), name: 'id', type: 'text', is_pk: true, is_nullable: false },
+        { id: colId('mcp_proposals', 'user_id'), name: 'user_id', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'session_id'), name: 'session_id', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'client_name'), name: 'client_name', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_proposals', 'client_label'), name: 'client_label', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_proposals', 'team_id'), name: 'team_id', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_proposals', 'summary'), name: 'summary', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'payload'), name: 'payload', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'preview'), name: 'preview', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'scope'), name: 'scope', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'status'), name: 'status', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'approved_by'), name: 'approved_by', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_proposals', 'result'), name: 'result', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_proposals', 'created_at'), name: 'created_at', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'expires_at'), name: 'expires_at', type: 'text', is_pk: false, is_nullable: false },
+        { id: colId('mcp_proposals', 'decided_at'), name: 'decided_at', type: 'text', is_pk: false, is_nullable: true },
+      ],
+    },
+  },
+  {
+    id: 'mcp_client_grants',
+    type: 'entity',
+    position: { x: 340, y: 1045 },
+    data: {
+      id: 'mcp_client_grants',
+      name: 'mcp_client_grants',
+      color: '#3b82f6',
+      columns: [
+        { id: colId('mcp_client_grants', 'user_id'), name: 'user_id', type: 'text', is_pk: true, is_nullable: false },
+        { id: colId('mcp_client_grants', 'client_name'), name: 'client_name', type: 'text', is_pk: true, is_nullable: false },
+        { id: colId('mcp_client_grants', 'client_label'), name: 'client_label', type: 'text', is_pk: false, is_nullable: true },
+        { id: colId('mcp_client_grants', 'category'), name: 'category', type: 'text', is_pk: true, is_nullable: false },
+        { id: colId('mcp_client_grants', 'created_at'), name: 'created_at', type: 'text', is_pk: false, is_nullable: false },
       ],
     },
   },

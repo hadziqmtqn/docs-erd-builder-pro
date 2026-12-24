@@ -8,12 +8,12 @@ import { purePgNodes, purePgEdges } from '@site/src/components/ERDEmbed/schema-d
 
 # Database Schema
 
-This page shows the ERD Builder Pro 3.5.x database structure for **pure PostgreSQL** mode, which Self-host and Cloud use. The structure comes from `prisma/schema.pg.prisma` in the application repository and has **44 tables**.
+This page shows the ERD Builder Pro 3.5.x database structure for **pure PostgreSQL** mode, which Self-host and Cloud use. The structure comes from `prisma/schema.pg.prisma` in the application repository and has **46 tables** (version 3.5.9).
 
 | Mode | Schema | Tables |
 |------|--------|--------|
-| **Pure PostgreSQL** (Self-host, Cloud) | `prisma/schema.pg.prisma` | 44 |
-| **SQLite** (Desktop, CLI) | `prisma/schema.sqlite.prisma` | 47 |
+| **Pure PostgreSQL** (Self-host, Cloud) | `prisma/schema.pg.prisma` | 46 |
+| **SQLite** (Desktop, CLI) | `prisma/schema.sqlite.prisma` | 49 |
 | **Supabase** (legacy) | `prisma/schema.prisma` | 30 application tables + Supabase `auth` tables |
 
 ## Database Structure Diagram
@@ -28,7 +28,7 @@ Lines connect each foreign key column to the column it references. Use the fulls
 
 | Color | Group |
 |-------|-------|
-| Blue | Accounts, sessions, preferences, and Web MCP OAuth |
+| Blue | Accounts, sessions, preferences, and MCP (OAuth and approvals) |
 | Indigo | Teams, members, and Project access |
 | Purple | Projects and files (ERD, Notes, Drawings, Flowcharts) |
 | Green | ERD content and Version History |
@@ -45,6 +45,8 @@ Lines connect each foreign key column to the column it references. Use the fulls
 | `sessions` | Login sessions. |
 | `user_preferences` | User preferences, such as the Desktop backup folder. |
 | `mcp_oauth_clients`, `mcp_oauth_authorizations`, `mcp_oauth_tokens` | OAuth for Web MCP with the `local` provider. |
+| `mcp_proposals` | Changes an agent proposed over MCP, with the user's decision. |
+| `mcp_client_grants` | **Always allow** permissions per MCP client and category. |
 | `teams` | Team Workspaces. |
 | `team_members` | Team members and their role (Manager or Staff). |
 | `team_invitations` | Team member invitations. |
@@ -83,7 +85,7 @@ The Team tables exist in the SQLite schema, but Team features are not active on 
 
 ## Supabase (Legacy)
 
-Supabase mode uses Supabase Auth (`auth.users`) instead of `users` and `sessions`, and has no Team, notification, storage, or Web MCP OAuth tables. Its base schema is in `sql/supabase/schema.sql`, and the later tables are in `prisma/migrations` in the application repository.
+Supabase mode uses Supabase Auth (`auth.users`) instead of `users` and `sessions`, and has no Team, notification, storage, Web MCP OAuth, or MCP approval tables. Its base schema is in `sql/supabase/schema.sql`, and the later tables are in `prisma/migrations` in the application repository.
 
 ## Full PostgreSQL DDL
 
@@ -119,6 +121,7 @@ CREATE TABLE "sessions" (
     "user_id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "name" TEXT,
+    "account_hint_ack" TEXT,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "sessions_pkey" PRIMARY KEY ("id")
@@ -781,6 +784,39 @@ CREATE TABLE "notifications" (
     CONSTRAINT "notifications_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "mcp_proposals" (
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
+    "session_id" TEXT NOT NULL,
+    "client_name" TEXT,
+    "client_label" TEXT,
+    "team_id" TEXT,
+    "summary" TEXT NOT NULL,
+    "payload" TEXT NOT NULL,
+    "preview" TEXT NOT NULL,
+    "scope" TEXT NOT NULL DEFAULT '{}',
+    "status" TEXT NOT NULL,
+    "approved_by" TEXT,
+    "result" TEXT,
+    "created_at" TEXT NOT NULL,
+    "expires_at" TEXT NOT NULL,
+    "decided_at" TEXT,
+
+    CONSTRAINT "mcp_proposals_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "mcp_client_grants" (
+    "user_id" TEXT NOT NULL,
+    "client_name" TEXT NOT NULL,
+    "client_label" TEXT,
+    "category" TEXT NOT NULL,
+    "created_at" TEXT NOT NULL,
+
+    CONSTRAINT "mcp_client_grants_pkey" PRIMARY KEY ("user_id","client_name","category")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
@@ -993,6 +1029,9 @@ CREATE INDEX "notifications_scope_created" ON "notifications"("team_id", "projec
 
 -- CreateIndex
 CREATE UNIQUE INDEX "notifications_recipient_source_event_key" ON "notifications"("recipient_user_id", "source_event_id");
+
+-- CreateIndex
+CREATE INDEX "idx_mcp_proposals_user_status" ON "mcp_proposals"("user_id", "status");
 
 -- AddForeignKey
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION;

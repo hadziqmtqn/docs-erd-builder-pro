@@ -55,7 +55,7 @@ Major features that are available, in progress, or planned:
 | **DB Client** | ✅ Available (Desktop and CLI) |
 | **Git Repository** | ✅ Available (Desktop and CLI) |
 | **MCP integration (read)** | ✅ Available (Experimental) |
-| **MCP: create & edit files with in-app approval** | 🚧 In Progress |
+| **MCP: create & edit files with in-app approval** | ✅ Available (Experimental, since 3.5.9) |
 | **Flowchart export to Mermaid** | 🔜 Planned |
 | **Export project spec to a repository folder** | 🔜 Planned |
 
