@@ -118,7 +118,8 @@ Server berjalan di mode ini bila `SUPABASE_URL` atau `VITE_SUPABASE_URL` diisi. 
 ### Memindahkan Data ke PostgreSQL
 
 1. Buat backup database Supabase Anda.
-2. Jadikan akun Anda admin. Jalankan query ini di **SQL Editor** Supabase dengan email Anda, lalu logout dan login kembali:
+2. Perbarui aplikasi lama ke versi 3.5.10. Ekspor dari versi sebelumnya membuang sebagian detail ERD: nilai default, unique, komentar tabel, index, check constraint, serta aturan `ON DELETE` dan `ON UPDATE`.
+3. Jadikan akun Anda admin. Jalankan query ini di **SQL Editor** Supabase dengan email Anda, lalu logout dan login kembali:
 
    ```sql
    UPDATE auth.users
@@ -126,15 +127,14 @@ Server berjalan di mode ini bila `SUPABASE_URL` atau `VITE_SUPABASE_URL` diisi. 
        WHERE email = 'admin@example.com';
    ```
 
-3. Di browser yang sama, buka `/api/guest/export` di alamat aplikasi Anda, misalnya `https://erd.example.com/api/guest/export`, lalu simpan hasilnya sebagai file `.json`.
-4. Siapkan instalasi baru dengan database PostgreSQL yang kosong. Biarkan semua variabel `SUPABASE_*` dan `VITE_SUPABASE_*` kosong.
-5. Buat akun SuperAdmin, buka **Settings → Import Data**, lalu pilih file tersebut.
+4. Di browser yang sama, buka `/api/guest/export` di alamat aplikasi Anda, misalnya `https://erd.example.com/api/guest/export`, lalu simpan hasilnya sebagai file `.json`.
+5. Siapkan instalasi baru versi 3.5.10 atau lebih baru dengan database PostgreSQL yang kosong. Biarkan semua variabel `SUPABASE_*` dan `VITE_SUPABASE_*` kosong.
+6. Buat akun SuperAdmin, buka **Settings → Import Data**, lalu pilih file tersebut.
 
 Setiap akun mengekspor datanya sendiri, dan hasil impor masuk ke akun yang menjalankan impor.
 
 - **Ikut pindah**: Project, ERD, Notes, Flowchart, Drawings, dan percakapan AI.
 - **Tidak ikut**: isi Trash, riwayat versi, link publik, komentar, dan konfigurasi AI.
-- **Periksa ERD setelah impor**: nilai default, unique, komentar tabel, index, check constraint, serta aturan `ON DELETE` dan `ON UPDATE` belum ikut.
 
 :::note[Aplikasi di Vercel]
 Ekspor gagal di Vercel karena kolom database yang dibutuhkan hanya ditambahkan saat server biasa mulai. Jalankan aplikasi dengan konfigurasi yang sama lewat Docker atau `npm start`, lalu ekspor dari sana.
