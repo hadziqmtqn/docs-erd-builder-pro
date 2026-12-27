@@ -69,7 +69,7 @@ The image is available for the **amd64** (x86_64) architecture.
 The image entrypoint prepares the database before the server starts:
 
 1. **PostgreSQL** (`postgresql://`): waits up to 30 seconds for the database to be ready, creates the database if it does not exist, syncs the tables with the application schema (`prisma db push`), seeds initial data, then starts the server.
-2. **Supabase** (`SUPABASE_URL` set): starts the server directly without changing the schema.
+2. **Supabase** (`SUPABASE_URL` set; this mode is [discontinued](../configuration/database-setup.md#mode-supabase)): starts the server directly without `prisma db push`.
 3. **SQLite** (`DATABASE_URL` empty or `file:`): uses `/app/data/erd-builder.db`.
 
 The server runs on port `3000`. The image also has a healthcheck against `/api/health`.
@@ -124,7 +124,7 @@ docker build -t erd-builder-pro .
 docker run -d -p 3000:3000 --name erd-builder-pro --env-file .env -v erd-data:/app/data erd-builder-pro
 ```
 
-The `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` build arguments are only relevant for older Supabase deployments.
+The `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` build arguments are only for the discontinued Supabase mode. Leave them empty.
 
 ### Backups in Docker {/* #backup-di-docker */}
 

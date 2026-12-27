@@ -30,5 +30,5 @@ Kebutuhan sistem bergantung pada cara Anda memakai ERD Builder Pro.
 - Desktop dan CLI dapat dipakai tanpa internet, kecuali untuk fitur di atas dan pemeriksaan update.
 
 :::note
-Supabase tidak lagi menjadi persyaratan. Mode Supabase hanya dipertahankan untuk deployment lama; instalasi baru memakai PostgreSQL. Lihat [Setup Database](../configuration/database-setup.md).
+Supabase tidak diperlukan. Mode Supabase sudah dihentikan, dan instalasi baru memakai PostgreSQL. Bila Anda masih memakai mode itu, lihat [cara memindahkan data](../configuration/database-setup.md#mode-supabase).
 :::

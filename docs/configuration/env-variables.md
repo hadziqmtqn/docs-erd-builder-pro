@@ -13,7 +13,7 @@ Server memilih mode berdasarkan `DATABASE_URL` dan variabel Supabase:
 | Mode | Kapan aktif | Autentikasi | Team Workspace |
 | :--- | :--- | :--- | :--- |
 | **PostgreSQL murni** (utama) | `DATABASE_URL` diawali `postgresql://` dan tidak ada `SUPABASE_URL` maupun `VITE_SUPABASE_URL` | Akun lokal (email + password) | Ya, dengan lisensi Self-host Commercial |
-| **Supabase** (legacy) | `SUPABASE_URL` atau `VITE_SUPABASE_URL` diisi, atau URL PostgreSQL dengan awalan lain seperti `postgres://` | Supabase Auth | Tidak |
+| **Supabase** (dihentikan) | `SUPABASE_URL` atau `VITE_SUPABASE_URL` diisi, atau URL PostgreSQL dengan awalan lain seperti `postgres://` | Supabase Auth | Tidak |
 | **SQLite** (Desktop, CLI) | `DATABASE_URL` kosong, diawali `file:`, atau berakhiran `.db` | Login otomatis satu pengguna | Tidak |
 
 Cloud resmi memakai PostgreSQL murni ditambah `AUTH_MODE=sso` dan dikelola oleh tim ERD Builder Pro. Panduan per mode ada di [Setup Database](./database-setup.md).
@@ -53,7 +53,6 @@ Nilai path yang tepat berbeda untuk Docker, container terkelola, VPS, dan Vercel
 ## Core (Wajib)
 - `DATABASE_URL`: Connection string database.
   - **PostgreSQL murni**: `postgresql://user:password@localhost:5432/nama_database`.
-  - **Supabase (legacy)**: string pooler Supabase.
 - `PORT`: Port server (bawaan `3000`). Pada image Docker, biarkan `3000` karena healthcheck memakai port itu; ubah port host saja, misalnya `-p 8080:3000`.
 - `HOST`: Opsional. Alamat yang didengarkan server, bawaan `0.0.0.0` pada mode PostgreSQL. Pada VPS tanpa container di belakang reverse proxy, isi `127.0.0.1` agar port aplikasi tidak terbuka langsung ke jaringan. Jangan diubah pada image Docker.
 - `APP_TIMEZONE`: Zona waktu untuk format waktu dan log di server, misalnya `Asia/Jakarta`. Bila kosong, server memakai `TZ`, lalu `UTC`. Timestamp di database tetap disimpan sebagai waktu absolut (UTC).
@@ -76,8 +75,8 @@ Jangan commit atau membagikan `ERD_ENCRYPTION_KEY`, file kunci, atau `.env`. Jik
 Jangan mengisi `AUTH_MODE` di Self-host. Tanpa konfigurasi SSO Cloud, pengguna tidak bisa masuk. Desktop dan CLI selalu mengabaikan variabel ini.
 :::
 
-## Supabase (Legacy)
-Variabel berikut **hanya untuk deployment Supabase lama**. Biarkan kosong pada PostgreSQL murni, karena mengisinya memindahkan server ke mode Supabase.
+## Supabase (Dihentikan)
+Variabel berikut hanya dibaca mode Supabase, yang [sudah dihentikan](./database-setup.md#mode-supabase). Biarkan semuanya kosong, karena mengisinya memindahkan server ke mode itu.
 
 - `SUPABASE_URL`: URL API proyek Supabase.
 - `SUPABASE_ANON_KEY`: Kunci anon/public yang dipakai server untuk memvalidasi sesi Supabase.
@@ -89,9 +88,9 @@ Variabel berikut **hanya untuk deployment Supabase lama**. Biarkan kosong pada P
 Public MCP hanya berjalan pada Web App melalui HTTPS. Desktop dan CLI tetap menggunakan MCP lokal melalui `stdio`.
 
 - `MCP_PUBLIC_URL`: URL HTTPS kanonis endpoint Streamable HTTP MCP, termasuk path, misalnya `https://app.example.com/api/mcp` atau `https://mcp.example.com/api/mcp`. Mengaktifkan public MCP saat variabel ini diisi.
-- `MCP_AUTH_PROVIDER`: Provider OAuth MCP, yaitu `local` untuk PostgreSQL murni atau `supabase` untuk Supabase Auth. Jika dikosongkan, server memilih `supabase` ketika `SUPABASE_URL` tersedia dan `local` jika tidak; sebaiknya isi eksplisit pada deployment.
+- `MCP_AUTH_PROVIDER`: Provider OAuth MCP. Isi `local`, yang bekerja dengan PostgreSQL murni. Bila dikosongkan, server juga memilih `local`, kecuali `SUPABASE_URL` terisi. Nilai `supabase` hanya untuk mode Supabase yang sudah dihentikan.
 - `MCP_CONSENT_URL`: URL halaman consent OAuth untuk provider `local`. Default-nya adalah origin dari `MCP_PUBLIC_URL` dengan path `/oauth/consent`.
-- `MCP_AUTH_ISSUER_URL`: Override issuer OAuth hanya untuk provider `supabase`. Kosongkan untuk memakai `${SUPABASE_URL}/auth/v1`; isi hanya jika Supabase Auth menggunakan custom domain.
+- `MCP_AUTH_ISSUER_URL`: Hanya dibaca provider `supabase` yang sudah dihentikan. Biarkan kosong.
 
 Untuk `MCP_AUTH_PROVIDER=local`, `DATABASE_URL` harus menunjuk ke PostgreSQL murni dan `SUPABASE_URL` tidak boleh diatur. Lihat [konfigurasi MCP Web](./mcp.md#mcp-web-public-api).
 
@@ -134,9 +133,9 @@ Menu **Feedback** di aplikasi mengirim pesan ke tim ERD Builder Pro melalui endp
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`: Bila diisi, endpoint `/api/feedback` di server ini meneruskan setiap feedback ke chat Telegram tersebut. Bila salah satu kosong, endpoint menjawab `503`. Simpan di server saja; jangan dimasukkan ke variabel `VITE_*`.
 - `VITE_FEEDBACK_API_URL`: Variabel saat build untuk mengganti endpoint feedback yang dipakai frontend.
 
-## GitHub (Legacy Supabase)
+## GitHub (Mode Supabase, Dihentikan)
 
-- `GITHUB_TOKEN`, `GITHUB_REPO_OWNER`, `GITHUB_REPO_NAME`: Hanya dipakai mode Supabase lama untuk memicu workflow backup GitHub Actions (`repository_dispatch` bernama `database-backup`). Mode lain tidak memakainya.
+- `GITHUB_TOKEN`, `GITHUB_REPO_OWNER`, `GITHUB_REPO_NAME`: Hanya dipakai mode Supabase yang sudah dihentikan, untuk memicu workflow backup GitHub Actions (`repository_dispatch` bernama `database-backup`). Mode lain tidak memakainya.
 
 ## Jaringan dan Logging (Opsional)
 

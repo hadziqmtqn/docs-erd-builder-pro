@@ -19,7 +19,7 @@ Proses restore berjalan dalam beberapa tahap: **Creating safety backup**, **Deco
 
 - Anda mungkin perlu login ulang, dan perubahan yang belum disimpan di tab lain akan hilang.
 - Bila restore gagal, pesan error menyebutkan nama backup `PreRestore_…` yang menyimpan data sebelum restore.
-- Mode Supabase lama tidak mendukung restore dari aplikasi.
+- Mode Supabase, yang [sudah dihentikan](../configuration/database-setup.md#mode-supabase), tidak mendukung restore dari aplikasi.
 
 ## Import Database (Desktop dan CLI)
 

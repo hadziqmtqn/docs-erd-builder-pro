@@ -94,9 +94,9 @@ Periksa `ERDBPRO_LICENSE_STATE_FILE` dan volume persisten. Lihat [Persistent Lic
 - Di Self-host, Team memerlukan lisensi Commercial yang aktif. Tanpa lisensi, **Add Team** menampilkan dialog **Unlock Teams**.
 - Desktop dan CLI tidak memiliki Team.
 
-## 11. Error 403 saat Mengelola AI Models (Supabase Legacy)
+## 11. Error 403 saat Mengelola AI Models (Mode Supabase)
 
-**Gejala**: 403 Forbidden saat membuat atau mengubah data di **Settings → AI Configuration → AI Models** pada deployment Supabase.
+**Gejala**: 403 Forbidden saat membuat atau mengubah data di **Settings → AI Configuration → AI Models** pada deployment Supabase. Mode ini [sudah dihentikan](../configuration/database-setup.md#mode-supabase).
 
 **Penyebab**: Akun Supabase tidak memiliki flag `is_super_admin` atau role `admin` di metadata pengguna.
 

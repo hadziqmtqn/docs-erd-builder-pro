@@ -31,6 +31,6 @@ If you need to keep a specific backup longer, download it and store it somewhere
 - Test a restore in a separate environment from time to time. See [Restore & Recovery](./disaster-recovery.md).
 - In Docker, make sure the backup folder is on a persistent volume or that storage is configured. See [Backups in Docker](../getting-started/deployment.md#backup-di-docker).
 
-## Supabase (Legacy)
+## Supabase (Discontinued)
 
-Legacy Supabase deployments do not have Auto Backup in the app. In that mode, the **Create Backup** button triggers a GitHub Actions workflow (a `repository_dispatch` named `database-backup`) when `GITHUB_TOKEN`, `GITHUB_REPO_OWNER`, and `GITHUB_REPO_NAME` are set. The `auto-backup.yml` workflow in the repository also runs daily at 00:00 UTC, runs `pg_dump` on `SUPABASE_DB_URL`, then uploads the result to R2 at `erd-builder-pro/backups/`. Set these secrets in your GitHub repository: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`, and the `R2_*` variables.
+Supabase mode is [discontinued](../configuration/database-setup.md#mode-supabase) and does not have Auto Backup in the app. In that mode, the **Create Backup** button triggers a GitHub Actions workflow (a `repository_dispatch` named `database-backup`) when `GITHUB_TOKEN`, `GITHUB_REPO_OWNER`, and `GITHUB_REPO_NAME` are set. The `auto-backup.yml` workflow in the repository also runs daily at 00:00 UTC, runs `pg_dump` on `SUPABASE_DB_URL`, then uploads the result to R2 at `erd-builder-pro/backups/`. Set these secrets in your GitHub repository: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`, and the `R2_*` variables.

@@ -17,7 +17,7 @@ Setiap akun memiliki satu **Personal Workspace** pribadi. Bila tersedia, akun ju
 | :--- | :--- |
 | **Cloud** | Ya. Team dibuat dan dikelola di ERDBPro SaaS, dengan Trial atau langganan Cloud per Team. |
 | **Self-host (PostgreSQL)** | Ya, setelah SuperAdmin mengaktifkan lisensi Self-host Commercial. |
-| **Self-host Supabase (legacy)** | Tidak. |
+| **Self-host Supabase (dihentikan)** | Tidak. |
 | **Desktop dan CLI** | Tidak. Hanya Personal. |
 
 ## Berpindah Workspace

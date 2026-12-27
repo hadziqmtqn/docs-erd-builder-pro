@@ -17,7 +17,7 @@ Every account has one private **Personal Workspace**. Where available, an accoun
 | :--- | :--- |
 | **Cloud** | Yes. Teams are created and managed in ERDBPro SaaS, with a Trial or Cloud subscription per Team. |
 | **Self-host (PostgreSQL)** | Yes, after the SuperAdmin activates a Self-host Commercial license. |
-| **Self-host Supabase (legacy)** | No. |
+| **Self-host Supabase (discontinued)** | No. |
 | **Desktop and CLI** | No. Personal only. |
 
 ## Switching Workspaces

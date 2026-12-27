@@ -69,7 +69,7 @@ Image tersedia untuk arsitektur **amd64** (x86_64).
 Entrypoint image menyiapkan database sebelum server berjalan:
 
 1. **PostgreSQL** (`postgresql://`): menunggu database siap hingga 30 detik, membuat database bila belum ada, menyelaraskan tabel dengan skema aplikasi (`prisma db push`), mengisi data awal, lalu menjalankan server.
-2. **Supabase** (`SUPABASE_URL` diisi): langsung menjalankan server tanpa mengubah skema.
+2. **Supabase** (`SUPABASE_URL` diisi; mode ini [sudah dihentikan](../configuration/database-setup.md#mode-supabase)): langsung menjalankan server tanpa `prisma db push`.
 3. **SQLite** (`DATABASE_URL` kosong atau `file:`): memakai `/app/data/erd-builder.db`.
 
 Server berjalan di port `3000`. Image juga memiliki healthcheck ke `/api/health`.
@@ -124,7 +124,7 @@ docker build -t erd-builder-pro .
 docker run -d -p 3000:3000 --name erd-builder-pro --env-file .env -v erd-data:/app/data erd-builder-pro
 ```
 
-Build argument `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` hanya relevan untuk deployment Supabase lama.
+Build argument `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` hanya untuk mode Supabase yang sudah dihentikan. Biarkan kosong.
 
 ### Backup di Docker {/* #backup-di-docker */}
 

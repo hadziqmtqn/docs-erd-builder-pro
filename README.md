@@ -7,7 +7,7 @@ Repositori ini berisi dokumentasi resmi untuk **ERD Builder Pro**, sebuah alat d
 - **SQL Generator**: Ekspor ke PostgreSQL, MySQL, SQLite, dan berbagai framework (Laravel, Prisma, Zod).
 - **Rich Text Notes**: Dokumentasi proyek menggunakan editor Tiptap.
 - **Drawings & Flowcharts**: Visualisasi alur aplikasi menggunakan Excalidraw.
-- **Cloud Integration**: Penyimpanan aset gambar melalui Cloudflare R2 dan database via Supabase.
+- **Cloud Integration**: Penyimpanan aset gambar melalui Cloudflare R2 dan database PostgreSQL.
 
 ## Teknologi Dokumentasi
 Situs dokumentasi ini dibangun menggunakan **Docusaurus 3**.

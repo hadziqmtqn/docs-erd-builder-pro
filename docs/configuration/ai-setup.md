@@ -16,7 +16,7 @@ AI Assistant membutuhkan provider AI dan API key. Siapa yang mengaturnya bergant
 | **Self-host** | SuperAdmin, lewat **Settings → AI Configuration**. Semua pengguna instance memakai konfigurasi SuperAdmin. |
 | **Desktop dan CLI** | Anda sendiri, lewat **Settings → AI Configuration**. |
 | **Cloud** | Tim ERD Builder Pro, dari ERDBPro SaaS. Menu AI Configuration tidak ada di Cloud. AI tersedia bila paket Team Anda mencakup AI Assistant dan masih memiliki kredit. |
-| **Supabase (legacy)** | Setiap pengguna mengatur konfigurasinya sendiri. |
+| **Supabase (dihentikan)** | Setiap pengguna mengatur konfigurasinya sendiri. |
 
 ## Penyedia yang Didukung
 

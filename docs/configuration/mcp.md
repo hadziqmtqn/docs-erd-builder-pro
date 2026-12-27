@@ -19,16 +19,16 @@ MCP memungkinkan aplikasi AI eksternal seperti Codex, Claude, dan VS Code mengak
 MCP tersedia melalui dua transport yang terpisah:
 
 - **Local stdio**: CLI melalui `erdbpro mcp` dan Desktop melalui `erdbpro mcp --desktop`;
-- **Web Streamable HTTP**: deployment Web App melalui URL HTTPS yang ditentukan oleh `MCP_PUBLIC_URL`, dengan OAuth provider `local` (Pure PostgreSQL) atau `supabase`.
+- **Web Streamable HTTP**: deployment Web App melalui URL HTTPS yang ditentukan oleh `MCP_PUBLIC_URL`, dengan OAuth lokal (Pure PostgreSQL).
 
-MCP Web dinonaktifkan secara default dan tidak dapat diaktifkan pada Desktop atau CLI. Untuk Web App Pure PostgreSQL gunakan OAuth lokal; Supabase Auth tetap tersedia sebagai provider alternatif yang hanya baca. Docker dapat mengekspos MCP Web selama menjalankan Web App dengan PostgreSQL dan konfigurasi OAuth yang sesuai.
+MCP Web dinonaktifkan secara default dan tidak dapat diaktifkan pada Desktop atau CLI. Docker dapat mengekspos MCP Web selama menjalankan Web App dengan PostgreSQL dan konfigurasi OAuth yang sesuai.
 
 | Kemampuan | MCP lokal | MCP Web |
 | --- | --- | --- |
 | Transport | `stdio` | Streamable HTTP melalui HTTPS |
-| Autentikasi | User instalasi lokal | OAuth 2.1 dengan PKCE (`local` atau `supabase`) |
+| Autentikasi | User instalasi lokal | OAuth 2.1 dengan PKCE |
 | Baca Notes, Flowcharts, ERD reguler | Ya | Ya |
-| Buat dan edit Project, Notes, Flowcharts, ERD | Ya, dengan persetujuan di aplikasi | Ya, dengan persetujuan di aplikasi dan scope `mcp:write` (OAuth lokal saja) |
+| Buat dan edit Project, Notes, Flowcharts, ERD | Ya, dengan persetujuan di aplikasi | Ya, dengan persetujuan di aplikasi dan scope `mcp:write` |
 | Drawings | Tidak | Ya, read-only |
 | Cari file berdasarkan nama atau path (`workspace_search`) | Ya | Ya |
 | Cari workspace dari folder repositori (`workspace_resolve_repository`) | Ya | Tidak |
@@ -57,7 +57,7 @@ MCP_PUBLIC_URL=https://app.example.com/api/mcp
 Untuk domain yang sama, tidak ada DNS tambahan. Untuk subdomain khusus, arahkan DNS dan reverse proxy subdomain ke backend ERD Builder Pro yang sama, aktifkan TLS, pertahankan header `Host`, lalu tambahkan origin Web App ke `CORS_ORIGINS`. Path request harus sama persis dengan path pada `MCP_PUBLIC_URL`.
 
 :::caution[URL kanonis]
-`MCP_PUBLIC_URL` juga menjadi OAuth resource identifier. Pada provider `supabase`, URL ini wajib sama dengan claim JWT `aud`; pada provider `local`, URL ini dipakai untuk mengikat resource dan token MCP. Jika URL, domain, atau path berubah, hubungkan ulang klien agar memperoleh token baru.
+`MCP_PUBLIC_URL` juga menjadi OAuth resource identifier yang mengikat resource dan token MCP. Jika URL, domain, atau path berubah, hubungkan ulang klien agar memperoleh token baru.
 :::
 
 ### OAuth lokal untuk Pure PostgreSQL
@@ -81,33 +81,9 @@ Klien yang tidak meminta scope hanya mendapat `mcp:read` (baca saja). Untuk memb
 
 Provider lokal hanya menerima Pure PostgreSQL. Ia tidak aktif pada Desktop/CLI, tidak boleh digabung dengan `SUPABASE_URL`, dan tidak menggunakan `MCP_AUTH_ISSUER_URL`.
 
-### OAuth Supabase (opsional)
+### OAuth Supabase (dihentikan)
 
-Gunakan provider `supabase` jika Web App memakai Supabase Auth:
-
-:::info[Supabase Auth hanya baca]
-Dengan `MCP_AUTH_PROVIDER=supabase`, MCP Web hanya menyediakan tool baca. Scope `mcp:write` dan tool untuk membuat atau mengedit dokumen hanya tersedia pada provider `local`.
-:::
-
-1. Di **Supabase Dashboard > Authentication > URL Configuration**, set **Site URL** ke domain Web App yang menampilkan halaman login.
-2. Di **Authentication > OAuth Server**, aktifkan OAuth 2.1 dan set **Authorization Path** ke `/oauth/consent`.
-3. Aktifkan **Dynamic Client Registration** jika klien MCP akan mendaftarkan dirinya otomatis. Jika dinonaktifkan, daftarkan setiap klien secara manual.
-4. Buat **Custom Access Token Hook** yang, khusus token OAuth MCP, mengatur claim `aud` persis ke nilai `MCP_PUBLIC_URL`. Pertahankan semua claim wajib Supabase dan gunakan `client_id` untuk membatasi hook ke klien yang diizinkan. Lihat [Token Security Supabase](https://supabase.com/docs/guides/auth/oauth-server/token-security).
-5. Set variabel server dan deploy ulang:
-
-```dotenv
-MCP_PUBLIC_URL=https://app.example.com/api/mcp
-MCP_AUTH_PROVIDER=supabase
-SUPABASE_URL=https://project-ref.supabase.co
-SUPABASE_ANON_KEY=your-anon-key
-
-# Hanya jika Auth memakai custom domain/issuer
-# MCP_AUTH_ISSUER_URL=https://auth.example.com/auth/v1
-```
-
-Halaman `/oauth/consent` menggunakan sesi Web App yang sudah ada. Jika user belum login, aplikasi menampilkan login tanpa membuang `authorization_id`; setelah login user kembali ke halaman consent untuk menyetujui atau menolak akses.
-
-Untuk detail pengaturan dashboard dan registrasi klien, lihat [Supabase OAuth 2.1 Getting Started](https://supabase.com/docs/guides/auth/oauth-server/getting-started).
+Provider `supabase` hanya bekerja di mode Supabase, yang [sudah dihentikan](./database-setup.md#mode-supabase). Deployment lama yang masih memakainya hanya mendapat tool baca. Untuk MCP Web yang didukung, pindahkan instalasi ke PostgreSQL murni dan gunakan OAuth lokal.
 
 ### Memverifikasi deployment
 
@@ -117,7 +93,7 @@ Untuk endpoint `/api/mcp`, metadata berada di:
 curl https://app.example.com/.well-known/oauth-protected-resource/api/mcp
 ```
 
-Response harus berisi `resource` yang sama persis dengan `MCP_PUBLIC_URL`. Pada provider `local`, `authorization_servers` memakai root domain Web App; pada provider `supabase`, nilainya menunjuk ke issuer Supabase. Request MCP tanpa token harus ditolak dengan `401` dan header `WWW-Authenticate`:
+Response harus berisi `resource` yang sama persis dengan `MCP_PUBLIC_URL`. Nilai `authorization_servers` memakai root domain Web App. Request MCP tanpa token harus ditolak dengan `401` dan header `WWW-Authenticate`:
 
 ```bash
 curl -i -X POST https://app.example.com/api/mcp \
@@ -360,7 +336,7 @@ Uji koneksi dari panel DB Client terlebih dahulu. MCP memakai account, mode TLS,
 
 ### MCP Web selalu mengembalikan `401`
 
-Pastikan `MCP_PUBLIC_URL` benar-benar sama dengan URL yang dimasukkan ke klien, termasuk path `/api/mcp`, lalu hubungkan ulang klien setelah mengubahnya. Untuk `MCP_AUTH_PROVIDER=local`, pastikan `DATABASE_URL` Pure PostgreSQL, `SUPABASE_URL` tidak diatur, dan consent sudah disetujui oleh user Web App yang benar. Untuk `MCP_AUTH_PROVIDER=supabase`, token harus memiliki `iss` yang sama dengan `MCP_AUTH_ISSUER_URL` (atau `${SUPABASE_URL}/auth/v1`), claim `client_id`, claim `exp`, dan claim `aud` yang sama persis dengan `MCP_PUBLIC_URL`. Token sesi Web App biasa memiliki audience berbeda dan sengaja ditolak.
+Pastikan `MCP_PUBLIC_URL` benar-benar sama dengan URL yang dimasukkan ke klien, termasuk path `/api/mcp`, lalu hubungkan ulang klien setelah mengubahnya. Untuk `MCP_AUTH_PROVIDER=local`, pastikan `DATABASE_URL` Pure PostgreSQL, `SUPABASE_URL` tidak diatur, dan consent sudah disetujui oleh user Web App yang benar. Token sesi Web App biasa memiliki audience berbeda dan sengaja ditolak.
 
 ### Metadata OAuth tidak ditemukan
 
