@@ -60,9 +60,29 @@ Setiap kolom mendukung properti berikut:
 3. Klik garis relasi, atau ikon ✎ di Explorer, untuk mengatur **Relationship Cardinality** (`1:1`, `1:N`, `N:M`) dan **Foreign Key Actions** (*On delete* dan *On update*).
 
 Aplikasi menolak relasi bila:
-- tipe kedua kolom berbeda (**Type Mismatch**);
+- tipe kedua kolom tidak cocok (**Type Mismatch**), misalnya `CHAR(36)` ke `UUID`;
 - relasi yang sama sudah ada (**Relation already exists**);
 - kolom foreign key sudah terhubung ke primary key lain (**FK already related**).
+
+### Tipe Kolom yang Cocok
+
+Dua kolom bisa dihubungkan bila tipenya sama atau satu keluarga. Panjang tipe tidak dihitung, jadi `VARCHAR(36)` cocok dengan `VARCHAR(255)`. Aturan yang sama berlaku untuk `Ref` di editor DBML.
+
+| Keluarga | Tipe Data |
+| :--- | :--- |
+| **Bilangan bulat** | `INT`, `INTEGER`, `BIGINT`, `SMALLINT`, `MEDIUMINT`, `SERIAL`, `BIGSERIAL`, `SMALLSERIAL` |
+| **Teks** | `CHAR`, `VARCHAR`, `TEXT`, `TINYTEXT`, `MEDIUMTEXT`, `LONGTEXT` |
+| **Desimal** | `DECIMAL`, `NUMERIC` |
+| **Tanggal dan waktu** | `DATETIME`, `TIMESTAMP` |
+
+`TINYINT` tidak termasuk bilangan bulat, karena aplikasi membacanya sebagai `BOOLEAN`.
+
+- **Mengubah tipe kolom**: bila tipenya tidak cocok lagi, relasinya terhapus dan muncul pesan **Relations Removed**. Klik **Undo** untuk mengembalikannya.
+- **Relasi dari [Import SQL](./import-sql.md)**: tetap ada di canvas walau tipenya tidak cocok. Editor DBML menandai `Ref`-nya sebagai error sampai tipenya cocok.
+
+:::info[Foreign key di MySQL]
+MySQL hanya menerima foreign key antara bilangan bulat yang ukurannya sama. Sebelum menjalankan hasil ekspor di MySQL, samakan tipe seperti `INT` dan `BIGINT`.
+:::
 
 ## Explorer
 
