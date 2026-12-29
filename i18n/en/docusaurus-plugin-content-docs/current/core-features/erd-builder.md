@@ -60,9 +60,29 @@ Each column supports the following properties:
 3. Click the relationship line, or the ✎ icon in Explorer, to set **Relationship Cardinality** (`1:1`, `1:N`, `N:M`) and **Foreign Key Actions** (*On delete* and *On update*).
 
 The app rejects a relationship when:
-- the two columns have different types (**Type Mismatch**);
+- the types of the two columns do not match (**Type Mismatch**), such as `CHAR(36)` to `UUID`;
 - the same relationship already exists (**Relation already exists**);
 - the foreign key column is already connected to another primary key (**FK already related**).
+
+### Matching Column Types
+
+Two columns can be linked when their types are the same or belong to one family. The length does not count, so `VARCHAR(36)` matches `VARCHAR(255)`. The same rule applies to a `Ref` in the DBML editor.
+
+| Family | Data Types |
+| :--- | :--- |
+| **Integers** | `INT`, `INTEGER`, `BIGINT`, `SMALLINT`, `MEDIUMINT`, `SERIAL`, `BIGSERIAL`, `SMALLSERIAL` |
+| **Text** | `CHAR`, `VARCHAR`, `TEXT`, `TINYTEXT`, `MEDIUMTEXT`, `LONGTEXT` |
+| **Decimal** | `DECIMAL`, `NUMERIC` |
+| **Date and time** | `DATETIME`, `TIMESTAMP` |
+
+`TINYINT` is not one of the integers, because the app reads it as `BOOLEAN`.
+
+- **Changing a column type**: when the types no longer match, the relationship is removed and the message **Relations Removed** appears. Click **Undo** to bring it back.
+- **Relationships from [Import SQL](./import-sql.md)**: they stay on the canvas even when the types do not match. The DBML editor marks the `Ref` as an error until the types match.
+
+:::info[Foreign keys in MySQL]
+MySQL only accepts a foreign key between integers of the same size. Before you run an export in MySQL, give columns such as `INT` and `BIGINT` the same type.
+:::
 
 ## Explorer
 
