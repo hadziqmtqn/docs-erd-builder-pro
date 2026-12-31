@@ -9,7 +9,7 @@ slug: /security-backup/auto-backup
 ## Enabling Auto Backup
 
 1. Open **Settings → Database Backup**, then the **Settings** tab.
-2. Check **Auto Backup**.
+2. Turn on the **Auto Backup** toggle.
 3. Choose the **Interval**: 15 minutes, 30 minutes, 1 hour, 6 hours, 12 hours, or 24 hours.
 4. Choose **Keep**: keep the last 3, 5, 10, 20, 30, or 50 backups.
 
