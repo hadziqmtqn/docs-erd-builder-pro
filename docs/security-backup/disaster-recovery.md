@@ -19,6 +19,7 @@ Proses restore berjalan dalam beberapa tahap: **Creating safety backup**, **Deco
 
 - Anda mungkin perlu login ulang, dan perubahan yang belum disimpan di tab lain akan hilang.
 - Bila restore gagal, pesan error menyebutkan nama backup `PreRestore_…` yang menyimpan data sebelum restore.
+- **Self-host (PostgreSQL)**: setelah memulihkan backup dari versi aplikasi yang lebih lama, jalankan ulang server satu kali agar tabel yang baru ada sejak versi itu dibuat. Di Docker, cukup jalankan ulang container. Bila Anda menjalankan aplikasi dari source, jalankan `npm run db:push:pg:local` sebelum `npm start`.
 - Mode Supabase, yang [sudah dihentikan](../configuration/database-setup.md#mode-supabase), tidak mendukung restore dari aplikasi.
 
 ## Import Database (Desktop dan CLI)
@@ -39,11 +40,18 @@ gunzip backup_file_name.sql.gz
 ```
 
 ### 3a. PostgreSQL (Self-host)
+Bila server database Anda PostgreSQL 16 atau lebih lama, hapus dulu baris `SET transaction_timeout` dari file backup. Pengaturan itu baru dikenal PostgreSQL 17, sehingga pemulihan berhenti dengan pesan *unrecognized configuration parameter "transaction_timeout"*. Perintah ini menyimpan file aslinya sebagai `.bak`:
+```bash
+sed -i.bak '/^SET transaction_timeout = 0;$/d' backup_file_name.sql
+```
+
 Pulihkan ke database **kosong**, lalu arahkan aplikasi ke database tersebut:
 ```bash
 createdb erd_builder_pro_restore
 psql "postgresql://user:password@host:5432/erd_builder_pro_restore" -v ON_ERROR_STOP=1 -f backup_file_name.sql
 ```
+Bila `psql` berhenti dengan pesan *invalid command \\restrict*, perbarui `psql` ke versi terbaru, lalu ulangi di database kosong. `psql` versi baru tetap bisa dipakai untuk server PostgreSQL yang lebih lama.
+
 Ganti `DATABASE_URL` ke database hasil restore, lalu jalankan ulang server.
 
 ### 3b. SQLite (Desktop dan CLI)
