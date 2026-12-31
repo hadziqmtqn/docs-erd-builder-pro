@@ -20,7 +20,7 @@ Jendela **Settings** dibuka dari menu profil di pojok kiri bawah sidebar. Tab ya
 | Feature | **AI Rules** | Semua pengguna |
 | Feature | **System Prompts** | Semua pengguna |
 | More | **Keymap** | Semua pengguna |
-| More | **Export Data**, **Import Data**, **Database Backup** | SuperAdmin Self-host, Desktop, dan CLI |
+| More | **Import & Export Data**, **Database Backup** | SuperAdmin Self-host, Desktop, dan CLI |
 | More | **What's New** | Semua pengguna |
 
 Pengguna Guest hanya melihat **Appearance**, **Keymap**, dan **What's New**.
@@ -82,6 +82,17 @@ Satu prompt aktif per cakupan. Prompt **Global** (hanya dapat dibuat SuperAdmin 
 
 Daftar pintasan keyboard untuk General, Notes, ERD Builder, Flowchart, dan DB Client (Desktop/CLI). Daftar ini hanya untuk dibaca; pintasan belum dapat diubah. Untuk Drawings, lihat menu Help di Excalidraw.
 
-## Export Data, Import Data, dan Database Backup
+## Import & Export Data
 
-Tab ini untuk SuperAdmin Self-host, Desktop, dan CLI. Database Backup dijelaskan di [Database Backup](../security-backup/manual-backup.md).
+Untuk SuperAdmin Self-host, Desktop, dan CLI. Halaman ini memiliki dua tab:
+
+- **Import Data** menambahkan isi file `.json` hasil Export Data ke workspace Anda. Klik **Click to select a file**, pilih file, periksa **Import Preview**, lalu klik **Submit**. Item dengan ID yang sudah ada dilewati.
+- **Export Data** mengunduh Project, Notes, ERD beserta DBML, Flowchart, Drawings, dan percakapan AI sebagai satu file `.json`. Klik **Export JSON**.
+
+Import Data hanya menerima file `.json`. Di Desktop dan CLI, file database dipulihkan lewat **Database Backup → Import Database**, yang mengganti seluruh database. Lihat [Import Database](../security-backup/disaster-recovery.md#import-database-desktop-dan-cli).
+
+Sebelum versi 3.5.12, **Import Data** dan **Export Data** adalah dua menu terpisah.
+
+## Database Backup
+
+Untuk SuperAdmin Self-host, Desktop, dan CLI. Lihat [Database Backup](../security-backup/manual-backup.md).
