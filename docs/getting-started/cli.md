@@ -75,6 +75,10 @@ $env:CORS_ORIGINS="https://erd.example.com"; erdbpro
 - Pisahkan beberapa alamat dengan koma.
 - Alamat yang tidak terdaftar mendapat jawaban `403` dengan pesan *This address cannot use the app. Open the app on localhost.*
 
+:::warning[Batasi siapa yang bisa membuka alamat itu]
+CLI tidak meminta login. Siapa pun yang bisa membuka alamat itu langsung masuk sebagai admin dan bisa membaca, mengubah, atau menghapus semua data. Pasang login di tunnel atau reverse proxy, atau buka alamatnya hanya di jaringan pribadi. Bila beberapa orang memerlukan akun masing-masing, gunakan [Self-host](./deployment.md).
+:::
+
 ## Update
 
 ```bash

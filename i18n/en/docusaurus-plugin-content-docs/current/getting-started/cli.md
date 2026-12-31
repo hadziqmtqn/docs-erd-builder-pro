@@ -75,6 +75,10 @@ $env:CORS_ORIGINS="https://erd.example.com"; erdbpro
 - Separate several addresses with commas.
 - An address that is not listed gets a `403` response with the message *This address cannot use the app. Open the app on localhost.*
 
+:::warning[Limit who can open that address]
+The CLI does not ask for a login. Anyone who can open that address is signed in as the admin at once and can read, change or delete all data. Add a login to the tunnel or reverse proxy, or open the address only on a private network. If several people need their own accounts, use [Self-host](./deployment.md).
+:::
+
 ## Update
 
 ```bash
