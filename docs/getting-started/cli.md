@@ -55,6 +55,26 @@ Menjalankan `erdbpro` tanpa argumen sama dengan `erdbpro start`. Menu yang muncu
 | `erdbpro schema diff` | Membandingkan sumber skema di dua Git ref tanpa checkout. |
 | `erdbpro --version` | Menampilkan versi CLI. |
 
+## Membuka CLI lewat Tunnel atau Reverse Proxy {/* #tunnel-reverse-proxy */}
+
+Server CLI hanya mendengarkan di `127.0.0.1`. Di `localhost` dan `127.0.0.1`, aplikasi langsung bisa dibuka tanpa pengaturan tambahan.
+
+Sejak versi 3.5.12, bila Anda membuka CLI lewat alamat lain, yaitu tunnel atau reverse proxy yang berjalan di komputer yang sama, tulis alamat itu di `CORS_ORIGINS` saat memulai CLI:
+
+```bash
+CORS_ORIGINS=https://erd.example.com erdbpro
+```
+
+Di Windows PowerShell:
+
+```powershell
+$env:CORS_ORIGINS="https://erd.example.com"; erdbpro
+```
+
+- Tulis alamatnya persis seperti di browser: dengan `https://` atau `http://`, dengan port bila ada, dan tanpa garis miring di akhir.
+- Pisahkan beberapa alamat dengan koma.
+- Alamat yang tidak terdaftar mendapat jawaban `403` dengan pesan *This address cannot use the app. Open the app on localhost.*
+
 ## Update
 
 ```bash

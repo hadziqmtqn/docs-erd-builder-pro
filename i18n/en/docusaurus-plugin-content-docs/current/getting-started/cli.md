@@ -55,6 +55,26 @@ Running `erdbpro` without arguments is the same as `erdbpro start`. The menu tha
 | `erdbpro schema diff` | Compares schema sources between two Git refs without a checkout. |
 | `erdbpro --version` | Shows the CLI version. |
 
+## Opening the CLI through a Tunnel or Reverse Proxy {/* #tunnel-reverse-proxy */}
+
+The CLI server listens only on `127.0.0.1`. On `localhost` and `127.0.0.1`, the app opens without extra configuration.
+
+Since version 3.5.12, if you open the CLI through another address, that is, a tunnel or reverse proxy running on the same computer, set that address in `CORS_ORIGINS` when you start the CLI:
+
+```bash
+CORS_ORIGINS=https://erd.example.com erdbpro
+```
+
+In Windows PowerShell:
+
+```powershell
+$env:CORS_ORIGINS="https://erd.example.com"; erdbpro
+```
+
+- Write the address exactly as in the browser: with `https://` or `http://`, with the port if there is one, and without a trailing slash.
+- Separate several addresses with commas.
+- An address that is not listed gets a `403` response with the message *This address cannot use the app. Open the app on localhost.*
+
 ## Update
 
 ```bash
