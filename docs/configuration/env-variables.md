@@ -139,7 +139,7 @@ Menu **Feedback** di aplikasi mengirim pesan ke tim ERD Builder Pro melalui endp
 
 ## Jaringan dan Logging (Opsional)
 
-- `CORS_ORIGINS`: Daftar origin HTTPS dipisah koma, tanpa garis miring di akhir, misalnya `https://app.example.com,https://www.example.com`. Hanya diperlukan bila frontend dibuka dari origin yang berbeda dengan API, misalnya subdomain MCP. Request dari host yang sama tidak memerlukannya.
+- `CORS_ORIGINS`: Daftar origin HTTPS dipisah koma, tanpa garis miring di akhir, misalnya `https://app.example.com,https://www.example.com`. Hanya diperlukan bila frontend dibuka dari origin yang berbeda dengan API, misalnya subdomain MCP. Request dari host yang sama tidak memerlukannya. CLI yang dibuka lewat tunnel atau reverse proxy juga memerlukan alamat itu di sini. Lihat [CLI](../getting-started/cli.md#tunnel-reverse-proxy).
 - `VITE_API_URL`: Variabel saat build untuk URL backend kustom. Bawaan: URL relatif.
 - `LOG_LEVEL`, `LOG_SERVICE`, `LOG_ENVIRONMENT`, `LOG_REGION`: Mengatur log terstruktur. Container produksi menulis log JSON ke stdout/stderr.
 
@@ -156,7 +156,7 @@ Menu **Feedback** di aplikasi mengirim pesan ke tim ERD Builder Pro melalui endp
 | `MCP_PUBLIC_URL`, `MCP_AUTH_PROVIDER` | 💡 | ❌ | Public MCP Web |
 | `AI_ALLOW_PRIVATE_BASE_URL` | 💡 | 💡 | Endpoint AI privat |
 | `TRASH_RETENTION_DAYS`, `REVISION_RETENTION_DAYS` | 💡 | ❌ | Retensi data |
-| `CORS_ORIGINS` | 💡 | ❌ | Origin frontend lain |
+| `CORS_ORIGINS` | 💡 | 💡 (hanya CLI) | Origin frontend lain, atau alamat tunnel/reverse proxy CLI |
 | `AUTH_MODE` | ❌ | ❌ | Khusus Cloud resmi |
 
 *Keterangan: ✅ Wajib | ⭐️ Disarankan | 💡 Opsional | ❌ Tidak dipakai*

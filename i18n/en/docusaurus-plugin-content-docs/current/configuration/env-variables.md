@@ -139,7 +139,7 @@ The **Feedback** menu in the app sends messages to the ERD Builder Pro team thro
 
 ## Network and Logging (Optional)
 
-- `CORS_ORIGINS`: Comma-separated list of HTTPS origins, without trailing slashes, for example `https://app.example.com,https://www.example.com`. Needed only when the frontend is opened from an origin different from the API, such as an MCP subdomain. Requests from the same host do not need it.
+- `CORS_ORIGINS`: Comma-separated list of HTTPS origins, without trailing slashes, for example `https://app.example.com,https://www.example.com`. Needed only when the frontend is opened from an origin different from the API, such as an MCP subdomain. Requests from the same host do not need it. A CLI that you open through a tunnel or reverse proxy also needs that address here. See [CLI](../getting-started/cli.md#tunnel-reverse-proxy).
 - `VITE_API_URL`: Build-time variable for a custom backend URL. Default: relative URL.
 - `LOG_LEVEL`, `LOG_SERVICE`, `LOG_ENVIRONMENT`, `LOG_REGION`: Configure structured logs. Production containers write JSON logs to stdout/stderr.
 
@@ -156,7 +156,7 @@ The **Feedback** menu in the app sends messages to the ERD Builder Pro team thro
 | `MCP_PUBLIC_URL`, `MCP_AUTH_PROVIDER` | 💡 | ❌ | Public Web MCP |
 | `AI_ALLOW_PRIVATE_BASE_URL` | 💡 | 💡 | Private AI endpoints |
 | `TRASH_RETENTION_DAYS`, `REVISION_RETENTION_DAYS` | 💡 | ❌ | Data retention |
-| `CORS_ORIGINS` | 💡 | ❌ | Other frontend origins |
+| `CORS_ORIGINS` | 💡 | 💡 (CLI only) | Other frontend origins, or the tunnel/reverse proxy address of the CLI |
 | `AUTH_MODE` | ❌ | ❌ | Official Cloud only |
 
 *Legend: ✅ Required | ⭐️ Recommended | 💡 Optional | ❌ Not used*
