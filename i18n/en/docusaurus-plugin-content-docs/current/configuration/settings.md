@@ -20,7 +20,7 @@ The **Settings** window opens from the profile menu in the bottom-left corner of
 | Feature | **AI Rules** | All users |
 | Feature | **System Prompts** | All users |
 | More | **Keymap** | All users |
-| More | **Export Data**, **Import Data**, **Database Backup** | Self-host SuperAdmin, Desktop, and CLI |
+| More | **Import & Export Data**, **Database Backup** | Self-host SuperAdmin, Desktop, and CLI |
 | More | **What's New** | All users |
 
 Guest users see only **Appearance**, **Keymap**, and **What's New**.
@@ -82,6 +82,17 @@ One prompt is active per scope. A **Global** prompt (only a Self-host SuperAdmin
 
 A list of keyboard shortcuts for General, Notes, ERD Builder, Flowchart, and DB Client (Desktop/CLI). The list is read-only; shortcuts cannot be changed yet. For Drawings, see the Help menu in Excalidraw.
 
-## Export Data, Import Data, and Database Backup
+## Import & Export Data
 
-These tabs are for the Self-host SuperAdmin, Desktop, and CLI. Database Backup is described in [Database Backup](../security-backup/manual-backup.md).
+For the Self-host SuperAdmin, Desktop, and CLI. This page has two tabs:
+
+- **Import Data** adds the contents of a `.json` file made with Export Data to your workspace. Click **Click to select a file**, choose the file, check the **Import Preview**, then click **Submit**. Items whose ID already exists are skipped.
+- **Export Data** downloads Projects, Notes, ERDs with their DBML, Flowcharts, Drawings, and AI chats as one `.json` file. Click **Export JSON**.
+
+Import Data accepts `.json` files only. On Desktop and CLI, a database file is restored through **Database Backup → Import Database**, which replaces the entire database. See [Import Database](../security-backup/disaster-recovery.md#import-database-desktop-and-cli).
+
+Before version 3.5.12, **Import Data** and **Export Data** were two separate menus.
+
+## Database Backup
+
+For the Self-host SuperAdmin, Desktop, and CLI. See [Database Backup](../security-backup/manual-backup.md).
