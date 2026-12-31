@@ -9,7 +9,7 @@ slug: /security-backup/auto-backup
 ## Mengaktifkan Auto Backup
 
 1. Buka **Settings → Database Backup**, lalu tab **Settings**.
-2. Centang **Auto Backup**.
+2. Nyalakan toggle **Auto Backup**.
 3. Pilih **Interval**: 15 minutes, 30 minutes, 1 hour, 6 hours, 12 hours, atau 24 hours.
 4. Pilih **Keep**: simpan 3, 5, 10, 20, 30, atau 50 backup terakhir.
 

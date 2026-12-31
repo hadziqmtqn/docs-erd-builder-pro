@@ -129,7 +129,7 @@ Server berjalan di mode ini bila `SUPABASE_URL` atau `VITE_SUPABASE_URL` diisi. 
 
 4. Di browser yang sama, buka `/api/guest/export` di alamat aplikasi Anda, misalnya `https://erd.example.com/api/guest/export`, lalu simpan hasilnya sebagai file `.json`.
 5. Siapkan instalasi baru versi 3.5.10 atau lebih baru dengan database PostgreSQL yang kosong. Biarkan semua variabel `SUPABASE_*` dan `VITE_SUPABASE_*` kosong.
-6. Buat akun SuperAdmin, buka **Settings → Import Data**, lalu pilih file tersebut.
+6. Buat akun SuperAdmin, buka **Settings → Import & Export Data**, tab **Import Data**, lalu pilih file tersebut. Di versi 3.5.10 dan 3.5.11, menunya bernama **Settings → Import Data**.
 
 Setiap akun mengekspor datanya sendiri, dan hasil impor masuk ke akun yang menjalankan impor.
 

@@ -19,6 +19,7 @@ The restore runs in several stages: **Creating safety backup**, **Decompressing 
 
 - You may need to log in again, and unsaved changes in other tabs will be lost.
 - If the restore fails, the error message names the `PreRestore_…` backup that holds the data from before the restore.
+- **Self-host (PostgreSQL)**: after you restore a backup from an older app version, restart the server once so that the tables added since that version are created. In Docker, restarting the container is enough. If you run the app from source, run `npm run db:push:pg:local` before `npm start`.
 - Supabase mode, which is [discontinued](../configuration/database-setup.md#mode-supabase), does not support restoring from the app.
 
 ## Import Database (Desktop and CLI)
@@ -39,11 +40,18 @@ gunzip backup_file_name.sql.gz
 ```
 
 ### 3a. PostgreSQL (Self-host)
+If your database server is PostgreSQL 16 or older, first remove the `SET transaction_timeout` line from the backup file. Only PostgreSQL 17 and later know that setting, so the restore stops with *unrecognized configuration parameter "transaction_timeout"*. This command keeps the original file as `.bak`:
+```bash
+sed -i.bak '/^SET transaction_timeout = 0;$/d' backup_file_name.sql
+```
+
 Restore into an **empty** database, then point the app to that database:
 ```bash
 createdb erd_builder_pro_restore
 psql "postgresql://user:password@host:5432/erd_builder_pro_restore" -v ON_ERROR_STOP=1 -f backup_file_name.sql
 ```
+If `psql` stops with *invalid command \\restrict*, update `psql` to the latest version, then try again with an empty database. A newer `psql` still works with an older PostgreSQL server.
+
 Change `DATABASE_URL` to the restored database, then restart the server.
 
 ### 3b. SQLite (Desktop and CLI)
